@@ -25,9 +25,11 @@ export default function App() {
   const [tfm,        setTfm]        = useState({ x: 0, y: 30, scale: 0.65 })
   const [dlLoading,  setDlLoading]  = useState(false)
   const [familyData, setFamilyData] = useState(() => JSON.parse(JSON.stringify(FAMILY)))
+  const API = 'https://family-gjq1.onrender.com/api/family'
+
   // Load tree from API on mount — replaces built-in data with DB data
   useEffect(() => {
-    fetch('/api/family')
+    fetch(API)
       .then(r => { if (!r.ok) throw new Error(r.statusText); return r.json() })
       .then(data => setFamilyData(data))
       .catch(() => {}) // keep built-in data on failure
@@ -38,7 +40,7 @@ export default function App() {
     setFamilyData(prev => applyUpdate(prev, id, patch))
     // Persist to MongoDB
     try {
-      await fetch(`/api/family/${id}`, {
+      await fetch(`https://family-gjq1.onrender.com/api/family/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
