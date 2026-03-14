@@ -122,24 +122,6 @@
   font-size: 1.1rem;
 }
 
-.dataBtns {
-  display: flex;
-  gap: 5px;
-  padding-left: 8px;
-  border-left: 1px solid rgba(212, 175, 55, 0.35);
-}
-
-.resetBtn {
-  border-color: rgba(212, 175, 55, 0.5);
-  color: rgba(212, 175, 55, 0.7);
-}
-
-.resetBtn:hover {
-  border-color: #e05555;
-  background: #e05555;
-  color: white;
-  transform: translateY(-1px);
-}
 
 @media (max-width: 900px) {
   .header { flex-wrap: wrap; padding: 9px 13px; }
