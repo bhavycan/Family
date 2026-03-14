@@ -7,10 +7,9 @@ import PersonCard     from './components/PersonCard'
 import Modal          from './components/Modal'
 import DownloadButton from './components/DownloadButton'
 
-import { FAMILY, findNode, countAll, getSubtreeIds, getBranchHeads, findAncestorIds } from './data/familyData'
+import { findNode, countAll, getSubtreeIds, getBranchHeads, findAncestorIds } from './data/familyData'
+import { loadData, saveData, resetData, exportJSON, importJSON } from './data/persistence'
 import { NW, NH, VG, buildPositions, buildLines } from './utils/layout'
-
-function deepClone(obj) { return JSON.parse(JSON.stringify(obj)) }
 
 function applyUpdate(node, id, patch) {
   if (node.id === id) return { ...node, ...patch }
@@ -26,10 +25,33 @@ export default function App() {
   const [query,      setQuery]      = useState('')
   const [tfm,        setTfm]        = useState({ x: 0, y: 30, scale: 0.65 })
   const [dlLoading,  setDlLoading]  = useState(false)
-  const [familyData, setFamilyData] = useState(() => deepClone(FAMILY))
+  const [familyData, setFamilyData] = useState(() => loadData())
+
+  // Auto-save to localStorage whenever tree data changes
+  useEffect(() => { saveData(familyData) }, [familyData])
 
   const updatePerson = useCallback((id, patch) => {
     setFamilyData(prev => applyUpdate(prev, id, patch))
+  }, [])
+
+  const handleReset = useCallback(() => {
+    if (!window.confirm(lang === 'gu'
+      ? 'બધા ફેરફારો રદ કરીને મૂળ ડેટા પુનઃસ્થાપિત કરવો?'
+      : 'Reset all edits and restore original data?')) return
+    resetData()
+    setFamilyData(loadData())
+  }, [lang])
+
+  const handleExport = useCallback(() => exportJSON(familyData), [familyData])
+
+  const handleImport = useCallback(async () => {
+    try {
+      const data = await importJSON()
+      saveData(data)
+      setFamilyData(data)
+    } catch (e) {
+      alert(e.message)
+    }
   }, [])
 
   const openForEdit = useCallback(id => {
@@ -302,6 +324,9 @@ export default function App() {
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         onReset={reset}
+        onExport={handleExport}
+        onImport={handleImport}
+        onResetData={handleReset}
         downloadSlot={
           <DownloadButton
             branchHeads={branchHeads}

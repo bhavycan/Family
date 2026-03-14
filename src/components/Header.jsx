@@ -1,7 +1,7 @@
 import styles from './Header.module.css'
 import { TR } from '../data/translations'
 
-export default function Header({ lang, onLang, query, onQuery, onExpandAll, onCollapseAll, onZoomIn, onZoomOut, onReset, downloadSlot }) {
+export default function Header({ lang, onLang, query, onQuery, onExpandAll, onCollapseAll, onZoomIn, onZoomOut, onReset, onExport, onImport, onResetData, downloadSlot }) {
   const t = TR[lang]
 
   return (
@@ -36,6 +36,19 @@ export default function Header({ lang, onLang, query, onQuery, onExpandAll, onCo
         <button className={styles.btn} onClick={onExpandAll}>{t.expandAll}</button>
         <button className={styles.btn} onClick={onCollapseAll}>{t.collapseAll}</button>
         {downloadSlot}
+
+        {/* Data persistence controls */}
+        <div className={styles.dataBtns}>
+          <button className={styles.btn} onClick={onExport} title={lang === 'gu' ? 'JSON ફાઇલ ડાઉનલોડ કરો' : 'Export data as JSON file'}>
+            📤 {lang === 'gu' ? 'નિકાસ' : 'Export'}
+          </button>
+          <button className={styles.btn} onClick={onImport} title={lang === 'gu' ? 'JSON ફાઇલ આયાત કરો' : 'Import data from JSON file'}>
+            📥 {lang === 'gu' ? 'આયાત' : 'Import'}
+          </button>
+          <button className={`${styles.btn} ${styles.resetBtn}`} onClick={onResetData} title={lang === 'gu' ? 'મૂળ ડેટા પુનઃસ્થાપિત કરો' : 'Reset to original data'}>
+            ↺ {lang === 'gu' ? 'રીસેટ' : 'Reset'}
+          </button>
+        </div>
       </div>
     </header>
   )
