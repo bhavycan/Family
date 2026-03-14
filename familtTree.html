@@ -1,1445 +1,882 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="gu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>શ્રી સાંકળચંદદાસ પટેલ પરિવાર - વંશાવળી</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Noto+Sans+Gujarati:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --gold: #D4AF37;
-            --gold-light: #F4E4BC;
-            --gold-dark: #8B7355;
-            --maroon: #800020;
-            --maroon-light: #A0324F;
-            --cream: #FFF8E7;
-            --cream-dark: #F5E6C8;
-            --text-dark: #2C1810;
-            --shadow: rgba(139, 115, 85, 0.3);
-            --male-bg: linear-gradient(135deg, #E8F4FD 0%, #D1E8FA 100%);
-            --female-bg: linear-gradient(135deg, #FDE8F0 0%, #F8D0E0 100%);
-            --male-border: #4A90C2;
-            --female-border: #C24A7A;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Noto Sans Gujarati', sans-serif;
-            background: var(--cream);
-            min-height: 100vh;
-            overflow: hidden;
-        }
-
-        /* Header */
-        .header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-light) 100%);
-            padding: 15px 30px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 4px 20px var(--shadow);
-        }
-
-        .header h1 {
-            color: var(--gold);
-            font-size: 1.8rem;
-            font-weight: 700;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .header h1::before {
-            content: '🙏';
-            font-size: 1.5rem;
-        }
-
-        .controls {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        .search-box {
-            position: relative;
-        }
-
-        .search-box input {
-            padding: 10px 40px 10px 15px;
-            border: 2px solid var(--gold);
-            border-radius: 25px;
-            background: rgba(255,255,255,0.95);
-            font-family: inherit;
-            font-size: 0.95rem;
-            width: 280px;
-            outline: none;
-            transition: all 0.3s ease;
-        }
-
-        .search-box input:focus {
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
-            width: 320px;
-        }
-
-        .search-box::after {
-            content: '🔍';
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border: 2px solid var(--gold);
-            border-radius: 25px;
-            background: transparent;
-            color: var(--gold);
-            font-family: inherit;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn:hover {
-            background: var(--gold);
-            color: var(--maroon);
-            transform: translateY(-2px);
-        }
-
-        .zoom-controls {
-            display: flex;
-            gap: 5px;
-        }
-
-        .zoom-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            padding: 0;
-        }
-
-        /* Stats bar */
-        .stats-bar {
-            position: fixed;
-            top: 75px;
-            left: 0;
-            right: 0;
-            z-index: 999;
-            background: linear-gradient(90deg, var(--cream-dark), var(--cream), var(--cream-dark));
-            padding: 10px 30px;
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            border-bottom: 2px solid var(--gold-light);
-            font-size: 0.9rem;
-        }
-
-        .stat {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text-dark);
-        }
-
-        .stat-icon {
-            font-size: 1.2rem;
-        }
-
-        .stat-value {
-            font-weight: 700;
-            color: var(--maroon);
-        }
-
-        /* Tree container */
-        .tree-container {
-            position: fixed;
-            top: 120px;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            overflow: hidden;
-            cursor: grab;
-            background: 
-                radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 80% 70%, rgba(128, 0, 32, 0.03) 0%, transparent 50%),
-                var(--cream);
-        }
-
-        .tree-container:active {
-            cursor: grabbing;
-        }
-
-        .tree-wrapper {
-            position: absolute;
-            transform-origin: center center;
-            transition: transform 0.1s ease-out;
-            padding: 50px;
-        }
-
-        /* Tree structure */
-        .tree {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .generation {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .branch {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .branch-label {
-            background: var(--maroon);
-            color: var(--gold);
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 15px;
-            box-shadow: 0 3px 10px var(--shadow);
-        }
-
-        .children-container {
-            display: flex;
-            gap: 20px;
-            position: relative;
-            padding-top: 25px;
-        }
-
-        .children-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 2px;
-            height: 25px;
-            background: linear-gradient(to bottom, var(--gold), var(--gold-dark));
-        }
-
-        .children-container.multiple::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--gold), var(--gold), transparent);
-        }
-
-        /* Person card */
-        .person {
-            position: relative;
-            min-width: 180px;
-            max-width: 220px;
-            padding: 15px;
-            border-radius: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            animation: fadeInUp 0.6s ease-out backwards;
-            box-shadow: 0 4px 15px var(--shadow);
-        }
-
-        .person.male {
-            background: var(--male-bg);
-            border: 3px solid var(--male-border);
-        }
-
-        .person.female {
-            background: var(--female-bg);
-            border: 3px solid var(--female-border);
-        }
-
-        .person:hover {
-            transform: translateY(-8px) scale(1.05);
-            box-shadow: 0 15px 40px var(--shadow);
-            z-index: 100;
-        }
-
-        .person.highlight {
-            animation: pulse 1s ease-in-out infinite;
-            box-shadow: 0 0 30px var(--gold);
-        }
-
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 20px var(--gold); }
-            50% { box-shadow: 0 0 40px var(--gold), 0 0 60px rgba(212, 175, 55, 0.5); }
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .person-icon {
-            font-size: 2.5rem;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .person-name {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 5px;
-            line-height: 1.3;
-        }
-
-        .person-spouse {
-            font-size: 0.85rem;
-            color: #666;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .person-spouse::before {
-            content: '💑';
-            font-size: 0.9rem;
-        }
-
-        .expand-btn {
-            position: absolute;
-            bottom: -12px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 28px;
-            height: 28px;
-            background: var(--gold);
-            border: 2px solid var(--maroon);
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-            z-index: 10;
-        }
-
-        .expand-btn:hover {
-            transform: translateX(-50%) scale(1.2);
-            background: var(--maroon);
-            color: var(--gold);
-        }
-
-        .connector-line {
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            width: 2px;
-            height: 35px;
-            background: linear-gradient(to bottom, var(--gold-dark), var(--gold));
-        }
-
-        /* Sub-tree for children */
-        .sub-tree {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            position: relative;
-        }
-
-        .sub-tree.expanded {
-            display: flex;
-            animation: expandIn 0.5s ease-out;
-        }
-
-        @keyframes expandIn {
-            from {
-                opacity: 0;
-                transform: scaleY(0);
-            }
-            to {
-                opacity: 1;
-                transform: scaleY(1);
-            }
-        }
-
-        .sub-tree > .children-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 25px;
-            max-width: 1200px;
-        }
-
-        /* Detail Modal */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-            backdrop-filter: blur(5px);
-        }
-
-        .modal-overlay.active {
-            display: flex;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .modal {
-            background: var(--cream);
-            border-radius: 20px;
-            padding: 30px;
-            max-width: 500px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-            border: 4px solid var(--gold);
-            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-            animation: slideUp 0.4s ease-out;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid var(--gold-light);
-        }
-
-        .modal-title {
-            font-size: 1.5rem;
-            color: var(--maroon);
-            font-weight: 700;
-        }
-
-        .modal-close {
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            border: 2px solid var(--maroon);
-            background: transparent;
-            color: var(--maroon);
-            font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .modal-close:hover {
-            background: var(--maroon);
-            color: white;
-        }
-
-        .modal-content p {
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1rem;
-        }
-
-        .modal-content .label {
-            font-weight: 600;
-            color: var(--gold-dark);
-            min-width: 80px;
-        }
-
-        .children-list {
-            margin-top: 15px;
-            padding: 15px;
-            background: rgba(212, 175, 55, 0.1);
-            border-radius: 10px;
-        }
-
-        .children-list h4 {
-            color: var(--maroon);
-            margin-bottom: 10px;
-            font-size: 1rem;
-        }
-
-        .children-list ul {
-            list-style: none;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .children-list li {
-            background: white;
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 0.9rem;
-            border: 1px solid var(--gold-light);
-        }
-
-        /* Legend */
-        .legend {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            background: white;
-            padding: 15px 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 20px var(--shadow);
-            border: 2px solid var(--gold-light);
-            z-index: 500;
-        }
-
-        .legend h4 {
-            font-size: 0.9rem;
-            color: var(--maroon);
-            margin-bottom: 10px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.85rem;
-            margin-bottom: 5px;
-        }
-
-        .legend-color {
-            width: 20px;
-            height: 20px;
-            border-radius: 5px;
-        }
-
-        .legend-color.male {
-            background: var(--male-bg);
-            border: 2px solid var(--male-border);
-        }
-
-        .legend-color.female {
-            background: var(--female-bg);
-            border: 2px solid var(--female-border);
-        }
-
-        /* Instructions */
-        .instructions {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: white;
-            padding: 15px 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 20px var(--shadow);
-            border: 2px solid var(--gold-light);
-            z-index: 500;
-            font-size: 0.85rem;
-        }
-
-        .instructions h4 {
-            color: var(--maroon);
-            margin-bottom: 8px;
-        }
-
-        .instructions p {
-            margin-bottom: 4px;
-            color: #666;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 1.2rem;
-            }
-
-            .search-box input {
-                width: 180px;
-            }
-
-            .stats-bar {
-                flex-wrap: wrap;
-                gap: 15px;
-            }
-
-            .legend, .instructions {
-                display: none;
-            }
-
-            .person {
-                min-width: 140px;
-                padding: 10px;
-            }
-
-            .person-name {
-                font-size: 0.9rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>શ્રી સાંકળચંદદાસ પટેલ પરિવાર - વંશાવળી</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --gold: #d4af37; --gold-light: #f4e4bc; --gold-dark: #8b7355;
+      --maroon: #800020; --maroon-light: #a0324f;
+      --cream: #fff8e7; --cream-dark: #f5e6c8; --text-dark: #2c1810;
+      --shadow: rgba(139,115,85,0.3);
+      --male-bg: linear-gradient(135deg,#e8f4fd 0%,#d1e8fa 100%);
+      --female-bg: linear-gradient(135deg,#fde8f0 0%,#f8d0e0 100%);
+      --male-border: #4a90c2; --female-border: #c24a7a;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:"Noto Sans Gujarati","Poppins",sans-serif; background:var(--cream); min-height:100vh; overflow:hidden; }
+    body.english { font-family:"Poppins",sans-serif; }
+
+    .header {
+      position:fixed; top:0; left:0; right:0; z-index:1000;
+      background:linear-gradient(135deg,var(--maroon) 0%,var(--maroon-light) 100%);
+      padding:12px 25px; display:flex; align-items:center; justify-content:space-between;
+      box-shadow:0 4px 20px var(--shadow);
+    }
+    .header h1 { color:var(--gold); font-size:1.4rem; font-weight:700; text-shadow:2px 2px 4px rgba(0,0,0,0.3); }
+    .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .lang-toggle { display:flex; background:rgba(255,255,255,0.15); border-radius:25px; padding:3px; border:2px solid var(--gold); }
+    .lang-btn { padding:7px 14px; border:none; background:transparent; color:var(--gold); font-family:inherit; font-size:0.82rem; cursor:pointer; border-radius:20px; transition:all 0.3s; font-weight:500; }
+    .lang-btn.active { background:var(--gold); color:var(--maroon); }
+    .lang-btn:hover:not(.active) { background:rgba(255,255,255,0.1); }
+    .search-box { position:relative; }
+    .search-box input { padding:7px 34px 7px 12px; border:2px solid var(--gold); border-radius:25px; background:rgba(255,255,255,0.95); font-family:inherit; font-size:0.88rem; width:200px; outline:none; transition:all 0.3s; }
+    .search-box input:focus { box-shadow:0 0 15px rgba(212,175,55,0.5); width:240px; }
+    .search-box::after { content:"🔍"; position:absolute; right:11px; top:50%; transform:translateY(-50%); font-size:0.88rem; pointer-events:none; }
+    .btn { padding:7px 14px; border:2px solid var(--gold); border-radius:25px; background:transparent; color:var(--gold); font-family:inherit; font-size:0.82rem; cursor:pointer; transition:all 0.3s; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+    .btn:hover { background:var(--gold); color:var(--maroon); transform:translateY(-1px); }
+    .zoom-controls { display:flex; gap:4px; }
+    .zoom-btn { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; padding:0; }
+
+    .stats-bar {
+      position:fixed; top:62px; left:0; right:0; z-index:999;
+      background:linear-gradient(90deg,var(--cream-dark),var(--cream),var(--cream-dark));
+      padding:7px 25px; display:flex; justify-content:center; gap:28px;
+      border-bottom:2px solid var(--gold-light); font-size:0.83rem;
+    }
+    .stat { display:flex; align-items:center; gap:5px; color:var(--text-dark); }
+    .stat strong { color:var(--maroon); }
+
+    .tree-container {
+      position:fixed; top:106px; left:0; right:0; bottom:0;
+      overflow:hidden; cursor:grab;
+      background:radial-gradient(circle at 20% 30%,rgba(212,175,55,0.05) 0%,transparent 50%),
+                 radial-gradient(circle at 80% 70%,rgba(128,0,32,0.03) 0%,transparent 50%),var(--cream);
+    }
+    .tree-container:active { cursor:grabbing; }
+    .tree-wrapper { position:absolute; transform-origin:top left; }
+
+    /* Person card */
+    .pc {
+      position:absolute; width:175px; padding:11px 10px 14px;
+      border-radius:14px; text-align:center; cursor:pointer;
+      transition:box-shadow 0.25s,transform 0.25s;
+      box-shadow:0 4px 14px var(--shadow); user-select:none;
+    }
+    .pc.male { background:var(--male-bg); border:2.5px solid var(--male-border); }
+    .pc.female { background:var(--female-bg); border:2.5px solid var(--female-border); }
+    .pc:hover { transform:translateY(-6px) scale(1.04); box-shadow:0 14px 36px var(--shadow); z-index:50; }
+    .pc.root { border:4px solid var(--gold) !important; background:linear-gradient(135deg,#fff9e6 0%,#f0e6d0 100%) !important; box-shadow:0 8px 28px rgba(212,175,55,0.45) !important; }
+    .pc.hl { box-shadow:0 0 0 3px var(--gold), 0 0 25px rgba(212,175,55,0.7) !important; animation:pulse 1s ease-in-out infinite; }
+    .pc-icon { font-size:2rem; display:block; margin-bottom:3px; }
+    .pc-sub { font-size:0.72rem; color:#888; margin-bottom:2px; }
+    .pc-name { font-size:0.88rem; font-weight:600; color:var(--text-dark); line-height:1.3; }
+    .pc-name.root-name { font-size:1.2rem; font-weight:700; color:var(--maroon); }
+    .pc-spouse { font-size:0.72rem; color:#666; margin-top:3px; }
+    .pc-note { font-size:0.68rem; color:#999; margin-top:2px; font-style:italic; }
+    .exp-btn {
+      position:absolute; bottom:-12px; left:50%; transform:translateX(-50%);
+      width:24px; height:24px; background:var(--gold); border:2px solid var(--maroon);
+      border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+      font-size:0.95rem; font-weight:700; color:var(--maroon); z-index:10;
+      transition:all 0.25s; line-height:1;
+    }
+    .exp-btn:hover { background:var(--maroon); color:var(--gold); transform:translateX(-50%) scale(1.2); }
+
+    /* Legend */
+    .legend {
+      position:fixed; bottom:14px; left:14px; background:white;
+      padding:11px 15px; border-radius:11px; box-shadow:0 4px 18px var(--shadow);
+      border:2px solid var(--gold-light); z-index:500;
+    }
+    .legend h4 { font-size:0.82rem; color:var(--maroon); margin-bottom:7px; }
+    .legend-item { display:flex; align-items:center; gap:7px; font-size:0.78rem; margin-bottom:3px; }
+    .lc { width:16px; height:16px; border-radius:3px; }
+    .lc.male { background:var(--male-bg); border:2px solid var(--male-border); }
+    .lc.female { background:var(--female-bg); border:2px solid var(--female-border); }
+
+    /* Instructions */
+    .instr {
+      position:fixed; bottom:14px; right:14px; background:white;
+      padding:11px 15px; border-radius:11px; box-shadow:0 4px 18px var(--shadow);
+      border:2px solid var(--gold-light); z-index:500; font-size:0.76rem;
+    }
+    .instr h4 { color:var(--maroon); margin-bottom:5px; font-size:0.8rem; }
+    .instr p { color:#666; margin-bottom:2px; }
+
+    /* Modal */
+    .modal-overlay {
+      position:fixed; top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.68); display:flex; align-items:center; justify-content:center;
+      z-index:2000; backdrop-filter:blur(4px); animation:fadeIn 0.25s ease;
+    }
+    .modal { background:var(--cream); border-radius:18px; padding:22px; max-width:440px; width:90%; max-height:80vh; overflow-y:auto; border:4px solid var(--gold); box-shadow:0 18px 55px rgba(0,0,0,0.38); animation:slideUp 0.35s ease-out; }
+    .modal-hdr { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:13px; padding-bottom:11px; border-bottom:2px solid var(--gold-light); }
+    .modal-title { font-size:1.25rem; color:var(--maroon); font-weight:700; }
+    .modal-close { width:30px; height:30px; border-radius:50%; border:2px solid var(--maroon); background:transparent; color:var(--maroon); font-size:1rem; cursor:pointer; transition:all 0.25s; }
+    .modal-close:hover { background:var(--maroon); color:white; }
+    .modal-row { margin-bottom:9px; display:flex; align-items:center; gap:7px; font-size:0.92rem; }
+    .mlabel { font-weight:600; color:var(--gold-dark); min-width:65px; }
+    .ch-list { margin-top:11px; padding:11px; background:rgba(212,175,55,0.1); border-radius:9px; }
+    .ch-list h4 { color:var(--maroon); margin-bottom:7px; font-size:0.9rem; }
+    .ch-list ul { list-style:none; display:flex; flex-wrap:wrap; gap:5px; }
+    .ch-list li { background:white; padding:3px 9px; border-radius:10px; font-size:0.82rem; border:1px solid var(--gold-light); }
+
+    /* Generation row labels */
+    .gen-badge {
+      position:absolute; left:0; background:var(--maroon); color:var(--gold);
+      font-size:0.62rem; font-weight:700; padding:2px 7px; border-radius:0 8px 8px 0;
+      opacity:0.7; pointer-events:none; white-space:nowrap;
+    }
+
+    @keyframes pulse { 0%,100%{box-shadow:0 0 18px var(--gold)} 50%{box-shadow:0 0 35px var(--gold),0 0 55px rgba(212,175,55,0.5)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    @keyframes slideUp { from{opacity:0;transform:translateY(45px)} to{opacity:1;transform:translateY(0)} }
+
+    @media(max-width:900px) {
+      .header { flex-wrap:wrap; gap:8px; padding:9px 14px; }
+      .header h1 { font-size:1.1rem; width:100%; text-align:center; }
+      .controls { width:100%; justify-content:center; }
+      .search-box input { width:150px; }
+      .stats-bar { top:108px; flex-wrap:wrap; gap:10px; }
+      .tree-container { top:152px; }
+      .legend,.instr { display:none; }
+    }
+  </style>
 </head>
 <body>
-    <header class="header">
-        <h1>શ્રી સાંકળચંદદાસ પટેલ પરિવાર</h1>
-        <div class="controls">
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="નામ શોધો... (Search name)">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ─── Layout constants ───────────────────────────────────────────────────────
+const NW = 175;   // node width
+const NH = 108;   // node height (approx, for line anchor)
+const HG = 28;    // horizontal gap between siblings
+const VG = 88;    // vertical gap between generations
+
+// ─── Translations ───────────────────────────────────────────────────────────
+const TR = {
+  gu: {
+    title:"શ્રી સાંકળચંદદાસ પટેલ પરિવાર", search:"નામ શોધો...",
+    expandAll:"📂 બધા ખોલો", collapseAll:"📁 બધા બંધ",
+    members:"કુલ સભ્યો", generations:"પેઢીઓ", male:"પુરુષ", female:"સ્ત્રી",
+    legend:"સંકેત", instrTitle:"સૂચનાઓ",
+    instrs:["🖱️ ખેંચો: ઝાડ ખસેડો","🔍 +/−: ઝૂમ","👆 ક્લિક: વિગત","⊕ : સંતાનો"],
+    name:"નામ", spouse:"પત્ની/પતિ", gender:"જાતિ", note:"નોંધ", children:"સંતાનો",
+    patriarch:"મુખ્ય વડ", twoSons:"બે પુત્રો: નાગરદાસ અને માધવદાસ",
+    genLabel:"પેઢી"
+  },
+  en: {
+    title:"Shri Sankalchanddas Patel Family", search:"Search name...",
+    expandAll:"📂 Expand All", collapseAll:"📁 Collapse All",
+    members:"Total Members", generations:"Generations", male:"Male", female:"Female",
+    legend:"Legend", instrTitle:"Instructions",
+    instrs:["🖱️ Drag: Move tree","🔍 +/−: Zoom","👆 Click: Details","⊕ : Children"],
+    name:"Name", spouse:"Spouse", gender:"Gender", note:"Note", children:"Children",
+    patriarch:"Main Patriarch", twoSons:"Two sons: Nagardas & Madhavdas",
+    genLabel:"Gen"
+  }
+};
+
+// ─── Family Data ────────────────────────────────────────────────────────────
+const FAMILY = {
+  id:"sankalchand", name:{gu:"સાંકળચંદદાસ",en:"Sankalchanddas"}, gender:"male", isRoot:true,
+  children:[
+    { id:"nagardas", name:{gu:"નાગરદાસ",en:"Nagardas"}, gender:"male",
+      children:[
+        { id:"hathiram", name:{gu:"હાથીરામ",en:"Hathiram"}, spouse:{gu:"માણેકબેન",en:"Manekben"}, gender:"male",
+          children:[
+            { id:"bulkhidas", name:{gu:"બુલખીદાસ",en:"Bulkhidas"}, spouse:{gu:"મણીબેન",en:"Maniben"}, gender:"male",
+              children:[
+                { id:"joitabhai", name:{gu:"જોઈતાભાઇ",en:"Joitabhai"}, spouse:{gu:"જોઈતીબેન",en:"Joitiben"}, gender:"male",
+                  children:[
+                    { id:"bhupendrabhai", name:{gu:"ભુપેન્દ્રભાઈ",en:"Bhupendrabhai"}, spouse:{gu:"ભગવતીબેન",en:"Bhagwatiben"}, gender:"male",
+                      children:[
+                        { id:"maneshbhai", name:{gu:"મનેષભાઈ",en:"Maneshbhai"}, spouse:{gu:"સ્નેહલબેન",en:"Snehalben"}, gender:"male",
+                          children:[{id:"trisha",name:{gu:"ત્રિશા",en:"Trisha"},gender:"female"}] },
+                        { id:"kaushikkumar", name:{gu:"કૌશિકકુમાર",en:"Kaushikkumar"}, spouse:{gu:"કાશ્મિની",en:"Kashmini"}, gender:"male",
+                          children:[{id:"darsh",name:{gu:"દર્ષ",en:"Darsh"},gender:"male"}] }
+                      ]},
+                    {id:"anandiben1",name:{gu:"આનંદીબેન",en:"Anandiben"},gender:"female"},
+                    {id:"hansaben",name:{gu:"હંસાબેન",en:"Hansaben"},gender:"female"},
+                    {id:"rasilaben",name:{gu:"રસીલાબેન",en:"Rasilaben"},gender:"female"}
+                  ]},
+                { id:"mangalbhai1", name:{gu:"મંગળભાઈ",en:"Mangalbhai"}, gender:"male",
+                  children:[
+                    { id:"vishnubhai1", name:{gu:"વિષ્ણુભાઈ",en:"Vishnubhai"}, spouse:{gu:"હસુમતીબેન",en:"Hasumatiben"}, gender:"male",
+                      children:[
+                        {id:"chiragkumar1",name:{gu:"ચિરાગકુમાર",en:"Chiragkumar"},gender:"male"},
+                        {id:"uttamkumar",name:{gu:"ઉત્તમકુમાર",en:"Uttamkumar"},gender:"male"}
+                      ]},
+                    {id:"bhagwatiben1",name:{gu:"ભગવતીબેન",en:"Bhagwatiben"},gender:"female"},
+                    {id:"madhuben1",name:{gu:"મધુબેન",en:"Madhuben"},gender:"female"}
+                  ]},
+                { id:"chimanbhai", name:{gu:"ચીમનભાઈ",en:"Chimanbhai"}, gender:"male",
+                  children:[
+                    { id:"shaktibhai", name:{gu:"શક્તિભાઈ",en:"Shaktibhai"}, spouse:{gu:"પાલીબેન",en:"Paliben"}, gender:"male",
+                      children:[
+                        {id:"darshana",name:{gu:"દર્શના",en:"Darshana"},gender:"female"},
+                        {id:"kuntal",name:{gu:"કુંતલ",en:"Kuntal"},gender:"female"},
+                        {id:"bhaumik",name:{gu:"ભૌમિક",en:"Bhaumik"},gender:"male"}
+                      ]},
+                    { id:"dilipbhai", name:{gu:"દિલીપભાઈ",en:"Dilipbhai"}, spouse:{gu:"ચંદ્રિકાબેન",en:"Chandrikaben"}, gender:"male",
+                      children:[
+                        {id:"devanshi",name:{gu:"દેવાંશી",en:"Devanshi"},gender:"female"},
+                        {id:"sagar",name:{gu:"સાગર",en:"Sagar"},spouse:{gu:"પ્રગતિ",en:"Pragati"},gender:"male"}
+                      ]},
+                    { id:"vijaybhai1", name:{gu:"વિજયભાઈ",en:"Vijaybhai"}, spouse:{gu:"સવિતાબેન",en:"Savitaben"}, gender:"male",
+                      children:[
+                        {id:"ami",name:{gu:"અમી",en:"Ami"},gender:"female"},
+                        {id:"nil",name:{gu:"નીલ",en:"Nil"},gender:"male"}
+                      ]},
+                    {id:"shakuntalaben1",name:{gu:"શકુંતલાબેન",en:"Shakuntalaben"},gender:"female"},
+                    {id:"minakshiben",name:{gu:"મીનાક્ષીબેન",en:"Minakshiben"},gender:"female"}
+                  ]}
+              ]},
+            {id:"hatiben",name:{gu:"હતીબેન",en:"Hatiben"},gender:"female"},
+            {id:"raiben",name:{gu:"રઈબેન",en:"Raiben"},gender:"female"},
+            {id:"parvatiben",name:{gu:"પાર્વતીબેન",en:"Parvatiben"},gender:"female"}
+          ]},
+        { id:"shivabhai", name:{gu:"શીવાભાઈ",en:"Shivabhai"}, gender:"male",
+          children:[{id:"menaben",name:{gu:"મેનાબેન",en:"Menaben"},gender:"female"}]},
+        { id:"bechardas", name:{gu:"બેચરદાસ",en:"Bechardas"}, spouse:{gu:"રેવાબેન",en:"Revaben"}, gender:"male",
+          children:[
+            {id:"raviben",name:{gu:"રવિબેન",en:"Raviben"},gender:"female"},
+            {id:"puriben",name:{gu:"પુરીબેન",en:"Puriben"},gender:"female"},
+            {id:"miratben",name:{gu:"મીરાતબેન",en:"Miratben"},gender:"female"}
+          ]}
+      ]},
+    { id:"madhavdas", name:{gu:"માધવદાસ",en:"Madhavdas"}, gender:"male",
+      children:[
+        { id:"mohanlal", name:{gu:"મોહનલાલ",en:"Mohanlal"}, spouse:{gu:"સંતોકબેન",en:"Santokben"}, gender:"male",
+          children:[
+            { id:"kodidas", name:{gu:"કોદીદાસ",en:"Kodidas"}, gender:"male",
+              children:[
+                { id:"kalidas", name:{gu:"કાળીદાસ",en:"Kalidas"}, spouse:{gu:"મોતીબેન",en:"Motiben"}, gender:"male",
+                  children:[
+                    { id:"vishnubhai2", name:{gu:"વિષ્ણુભાઈ",en:"Vishnubhai"}, spouse:{gu:"ભગવતીબેન",en:"Bhagwatiben"}, gender:"male",
+                      children:[
+                        { id:"pratik", name:{gu:"પ્રતિક",en:"Pratik"}, spouse:{gu:"સ્મિતલ",en:"Smital"}, gender:"male",
+                          children:[
+                            {id:"ditya",name:{gu:"દીત્યા",en:"Ditya"},gender:"female"},
+                            {id:"devisha",name:{gu:"દેવિશા",en:"Devisha"},gender:"female"}
+                          ]},
+                        { id:"palak", name:{gu:"પલક",en:"Palak"}, spouse:{gu:"અંકિતકુમાર",en:"Ankitkumar"}, gender:"female",
+                          children:[
+                            {id:"dhruvin",name:{gu:"ધ્રુવિન",en:"Dhruvin"},gender:"male"},
+                            {id:"devam",name:{gu:"દેવમ",en:"Devam"},gender:"male"}
+                          ]}
+                      ]},
+                    { id:"gaurangbhai1", name:{gu:"ગૌરાંગભાઈ",en:"Gaurangbhai"}, spouse:{gu:"ઇલાબેન",en:"Ilaben"}, gender:"male",
+                      children:[
+                        {id:"nisarg",name:{gu:"નિસર્ગ",en:"Nisarg"},gender:"male"},
+                        {id:"khush",name:{gu:"ખુશ",en:"Khush"},gender:"male"}
+                      ]},
+                    {id:"taraben",name:{gu:"તારાબેન",en:"Taraben"},spouse:{gu:"બાબુલાલ",en:"Babulal"},gender:"female"},
+                    {id:"ramilaben",name:{gu:"રમીલાબેન",en:"Ramilaben"},spouse:{gu:"કનુલાલ",en:"Kanulal"},gender:"female"}
+                  ]},
+                {id:"amthabhai",name:{gu:"અમથાભાઈ",en:"Amthabhai"},spouse:{gu:"જીવીબેન",en:"Jiviben"},gender:"male",note:{gu:"નિ:સંતાન",en:"No children"}},
+                { id:"chunibhai", name:{gu:"ચુનીભાઈ",en:"Chunibhai"}, spouse:{gu:"શકુંતલાબેન",en:"Shakuntalaben"}, gender:"male",
+                  children:[
+                    { id:"jayeshbhai", name:{gu:"જયેશભાઈ",en:"Jayeshbhai"}, spouse:{gu:"વનીતાબેન",en:"Vanitaben"}, gender:"male",
+                      children:[{id:"karnav",name:{gu:"કર્ણવ",en:"Karnav"},spouse:{gu:"તન્વી",en:"Tanvi"},gender:"male"}]},
+                    { id:"hasumatiben", name:{gu:"હસુમતીબેન",en:"Hasumatiben"}, spouse:{gu:"પ્રવીણકુમાર",en:"Pravinkumar"}, gender:"female",
+                      children:[
+                        { id:"apshit", name:{gu:"અપ્શિત",en:"Apshit"}, spouse:{gu:"વત્સલ",en:"Vatsal"}, gender:"male",
+                          children:[{id:"moksh",name:{gu:"મોક્ષ",en:"Moksh"},gender:"male"}]},
+                        { id:"vandit", name:{gu:"વાંદિત",en:"Vandit"}, spouse:{gu:"શિવાની",en:"Shivani"}, gender:"male",
+                          children:[
+                            {id:"vansh",name:{gu:"વાંશ",en:"Vansh"},gender:"male"},
+                            {id:"sanvi",name:{gu:"સાન્વી",en:"Sanvi"},gender:"female"}
+                          ]}
+                      ]}
+                  ]},
+                {id:"maniben",name:{gu:"મણીબેન",en:"Maniben"},gender:"female"},
+                {id:"divaben",name:{gu:"દિવાબેન",en:"Divaben"},gender:"female"},
+                {id:"kashibenK",name:{gu:"કાશીબેન",en:"Kashiben"},gender:"female"}
+              ]},
+            { id:"hemabhai", name:{gu:"હેમાભાઈ",en:"Hemabhai"}, spouse:{gu:"સૂરજબેન",en:"Surajben"}, gender:"male",
+              children:[
+                { id:"mangalbhai2", name:{gu:"મંગળભાઈ",en:"Mangalbhai"}, spouse:{gu:"ચાંચળબેન",en:"Chanchalben"}, gender:"male",
+                  children:[
+                    { id:"anilbhai", name:{gu:"અનિલભાઈ",en:"Anilbhai"}, spouse:{gu:"ધારણાબેન",en:"Dharanaben"}, gender:"male",
+                      children:[
+                        { id:"zalak", name:{gu:"ઝલક",en:"Zalak"}, spouse:{gu:"જયમીન",en:"Jaymin"}, gender:"female",
+                          children:[{id:"diyan",name:{gu:"દિયાન",en:"Diyan"},gender:"male"}]},
+                        {id:"bhargav",name:{gu:"ભાર્ગવ",en:"Bhargav"},gender:"male"}
+                      ]},
+                    { id:"dineshbhai1", name:{gu:"દિનેશભાઈ",en:"Dineshbhai"}, spouse:{gu:"જિજ્ઞાશાબેન",en:"Jignashaben"}, gender:"male",
+                      children:[
+                        { id:"manan", name:{gu:"મનન",en:"Manan"}, spouse:{gu:"શ્વેતા",en:"Shweta"}, gender:"male",
+                          children:[{id:"Kridha",name:{gu:"ક્રિધા",en:"Kridha"},gender:"female"}]},
+                        {id:"shaurya",name:{gu:"શૌર્ય",en:"Shaurya"},spouse:{gu:"જ્હાનવી",en:"Jhanvi"},gender:"male"}
+                      ]}
+                  ]},
+                { id:"sankalchand2", name:{gu:"સાંકળચંદ",en:"Sankalchand"}, spouse:{gu:"વાલીબેન",en:"Valiben"}, gender:"male",
+                  children:[
+                    { id:"dakshaben", name:{gu:"દક્ષાબેન",en:"Dakshaben"}, spouse:{gu:"સૌરભકુમાર",en:"Saurabhkumar"}, gender:"female",
+                      children:[
+                        { id:"roshni", name:{gu:"રોશની",en:"Roshni"}, spouse:{gu:"સવીલ",en:"Savil"}, gender:"female",
+                          children:[
+                            {id:"yagni",name:{gu:"યાજ્ઞી",en:"Yagni"},gender:"female"},
+                            {id:"kanish",name:{gu:"કનીશ",en:"Kanish"},gender:"male"}
+                          ]},
+                        {id:"parth1",name:{gu:"પાર્થ",en:"Parth"},gender:"male"}
+                      ]},
+                    { id:"ashaben", name:{gu:"આશાબેન",en:"Ashaben"}, spouse:{gu:"જિજ્ઞેશકુમાર",en:"Jigneshkumar"}, gender:"female",
+                      children:[
+                        {id:"rajvi",name:{gu:"રાજવી",en:"Rajvi"},gender:"female"},
+                        {id:"mit",name:{gu:"મિત",en:"Mit"},gender:"male"}
+                      ]},
+                    { id:"gautambhai", name:{gu:"ગૌતમભાઈ",en:"Gautambhai"}, spouse:{gu:"મનીષાબેન",en:"Manishaben"}, gender:"male",
+                      children:[
+                        {id:"om",name:{gu:"ઓમ",en:"Om"},gender:"male"},
+                        {id:"namra",name:{gu:"નમ્ર",en:"Namra"},gender:"male"},
+                        {id:"ruchi",name:{gu:"રૂચી",en:"Ruchi"},spouse:{gu:"દીપલ",en:"Dipal"},gender:"female"}
+                      ]}
+                  ]},
+                { id:"laxmanbhai", name:{gu:"લક્ષ્મણભાઈ",en:"Laxmanbhai"}, spouse:{gu:"શારદાબેન",en:"Shardaben"}, gender:"male",
+                  children:[
+                    { id:"satishbhai1", name:{gu:"સતીષભાઈ",en:"Satishbhai"}, spouse:{gu:"ચેતનાબેન",en:"Chetanaben"}, gender:"male",
+                      children:[
+                        { id:"clips", name:{gu:"ક્લિપ્સ",en:"Clips"}, spouse:{gu:"હાર્દિક",en:"Hardik"}, gender:"female",
+                          children:[{id:"dhyan",name:{gu:"ધ્યાન",en:"Dhyan"},gender:"male"}]},
+                        { id:"yatin", name:{gu:"યતીન",en:"Yatin"}, spouse:{gu:"દિપલ",en:"Dipal"}, gender:"male",
+                          children:[{id:"sarvam",name:{gu:"સર્વમ",en:"Sarvam"},gender:"male"}]}
+                      ]}
+                  ]},
+                { id:"ramanbhai", name:{gu:"રમણભાઈ",en:"Ramanbhai"}, spouse:{gu:"ડાહીબેન",en:"Dahiben"}, gender:"male",
+                  children:[
+                    { id:"bharatbhai1", name:{gu:"ભરતભાઈ",en:"Bharatbhai"}, spouse:{gu:"નીકેતાબેન",en:"Niketaben"}, gender:"male",
+                      children:[{id:"mishva",name:{gu:"મિશ્વા",en:"Mishva"},gender:"female"}]},
+                    { id:"piyushbhai", name:{gu:"પિયુષભાઈ",en:"Piyushbhai"}, spouse:{gu:"કામિનીબેન",en:"Kaminiben"}, gender:"male",
+                      children:[{id:"bhavya",name:{gu:"ભવ્ય",en:"Bhavya"},gender:"male"}]},
+                    { id:"dhruti", name:{gu:"ધૃતિ",en:"Dhruti"}, spouse:{gu:"ધ્રુવ",en:"Dhruv"}, gender:"female",
+                      children:[{id:"aariv",name:{gu:"આરીવ",en:"Aariv"},gender:"male"}]}
+                  ]},
+                { id:"joitiben", name:{gu:"જોઈતીબેન",en:"Joitiben"}, spouse:{gu:"અમૃતલાલ",en:"Amrutlal"}, gender:"female",
+                  children:[
+                    { id:"jayantibhai", name:{gu:"જયંતિભાઈ",en:"Jayantibhai"}, spouse:{gu:"દિશ્નાબેન",en:"Dishnaben"}, gender:"male",
+                      children:[
+                        { id:"niranjan", name:{gu:"નિરંજન",en:"Niranjan"}, spouse:{gu:"કિંજલ",en:"Kinjal"}, gender:"male",
+                          children:[
+                            {id:"yug",name:{gu:"યુગ",en:"Yug"},gender:"male"},
+                            {id:"ayana",name:{gu:"આયના",en:"Ayana"},gender:"female"}
+                          ]},
+                        { id:"bhavik", name:{gu:"ભાવિક",en:"Bhavik"}, spouse:{gu:"જયદીપ",en:"Jaydip"}, gender:"female",
+                          children:[
+                            {id:"vrunda",name:{gu:"વૃંદા",en:"Vrunda"},gender:"female"},
+                            {id:"dhairya",name:{gu:"ધૈર્ય",en:"Dhairya"},gender:"male"}
+                          ]}
+                      ]},
+                    {id:"vishnubhai3",name:{gu:"વિષ્ણુભાઈ",en:"Vishnubhai"},gender:"male",note:{gu:"અપરિણીત",en:"Unmarried"}},
+                    { id:"pradipbhai", name:{gu:"પ્રદીપભાઈ",en:"Pradipbhai"}, spouse:{gu:"અંજનાબેન",en:"Anjanaben"}, gender:"male",
+                      children:[
+                        { id:"nidikit", name:{gu:"નિદિકિત",en:"Nidikit"}, spouse:{gu:"સુમિત",en:"Sumit"}, gender:"female",
+                          children:[{id:"ruransh",name:{gu:"રૂરાંશ",en:"Ruransh"},gender:"male"}]},
+                        {id:"gaurang2",name:{gu:"ગૌરાંગ",en:"Gaurang"},spouse:{gu:"સોનલ",en:"Sonal"},gender:"male"}
+                      ]},
+                    { id:"dineshbhai2", name:{gu:"દિનેશભાઈ",en:"Dineshbhai"}, spouse:{gu:"પ્રજ્ઞાબેન",en:"Pragnaben"}, gender:"male",
+                      children:[
+                        {id:"shraddha",name:{gu:"શ્રધ્ધા",en:"Shraddha"},gender:"female",note:{gu:"અપરિણીત",en:"Unmarried"}},
+                        { id:"santosh", name:{gu:"સંતોષ",en:"Santosh"}, spouse:{gu:"કોમલ",en:"Komal"}, gender:"male",
+                          children:[{id:"nirvay",name:{gu:"નિર્વય",en:"Nirvay"},gender:"male"}]}
+                      ]}
+                  ]},
+                {id:"sharadaben2",name:{gu:"શારદાબેન",en:"Shardaben"},gender:"female",note:{gu:"અપરિણીત",en:"Unmarried"}}
+              ]},
+            { id:"kashiram", name:{gu:"કાશીરામ",en:"Kashiram"}, spouse:{gu:"કુંવરબેન",en:"Kunvarben"}, gender:"male",
+              children:[
+                { id:"dahyabhai", name:{gu:"ડાહ્યાભાઈ",en:"Dahyabhai"}, spouse:{gu:"રાઈબેન",en:"Raiben"}, gender:"male",
+                  children:[
+                    { id:"jagdishbhai", name:{gu:"જગદીશભાઈ",en:"Jagdishbhai"}, spouse:{gu:"મંજુલાબેન",en:"Manjulaben"}, gender:"male",
+                      children:[
+                        { id:"mohil", name:{gu:"મોહિલ",en:"Mohil"}, spouse:{gu:"નિકેતા",en:"Niketa"}, gender:"male",
+                          children:[{id:"chahat",name:{gu:"ચાહત",en:"Chahat"},gender:"male"}]}
+                      ]},
+                    { id:"maheshbhai", name:{gu:"મહેશભાઈ",en:"Maheshbhai"}, spouse:{gu:"બીનાબેન",en:"Binaben"}, gender:"male",
+                      children:[
+                        {id:"smit",name:{gu:"સ્મિત",en:"Smit"},gender:"male"},
+                        {id:"jay1",name:{gu:"જય",en:"Jay"},spouse:{gu:"વૈભવી",en:"Vaibhavi"},gender:"male"}
+                      ]},
+                    { id:"chetanbhai", name:{gu:"ચેતનભાઈ",en:"Chetanbhai"}, spouse:{gu:"શર્મિષ્ઠાબેન",en:"Sharmishtaben"}, gender:"male",
+                      children:[
+                        {id:"tanya",name:{gu:"તાન્યા",en:"Tanya"},gender:"female"},
+                        {id:"takshak",name:{gu:"તક્ષક",en:"Takshak"},gender:"male"}
+                      ]},
+                    { id:"chandrikaben", name:{gu:"ચંદ્રિકાબેન",en:"Chandrikaben"}, spouse:{gu:"અરવિંદકુમાર",en:"Arvindkumar"}, gender:"female",
+                      children:[
+                        { id:"jigar", name:{gu:"જીગર",en:"Jigar"}, spouse:{gu:"જાસ્મિન",en:"Jasmin"}, gender:"male",
+                          children:[{id:"namra2",name:{gu:"નમ્ર",en:"Namra"},gender:"male"}]}
+                      ]},
+                    { id:"jyotsnaben", name:{gu:"જ્યોત્સનાબેન",en:"Jyotsnaben"}, spouse:{gu:"પ્રકાશ",en:"Prakash"}, gender:"female",
+                      children:[
+                        {id:"hipsal",name:{gu:"હિપ્સલ",en:"Hipsal"},gender:"female"},
+                        { id:"parth2", name:{gu:"પાર્થ",en:"Parth"}, spouse:{gu:"શીનલ",en:"Shinal"}, gender:"male",
+                          children:[{id:"diyanshi",name:{gu:"દીયાંશી",en:"Diyanshi"},gender:"female"}]}
+                      ]},
+                    { id:"padmaben", name:{gu:"પદ્માબેન",en:"Padmaben"}, spouse:{gu:"બીપીન",en:"Bipin"}, gender:"female",
+                      children:[{id:"kinnar",name:{gu:"કીન્નર",en:"Kinnar"},gender:"male"}]},
+                    { id:"nilamben", name:{gu:"નીલમબેન",en:"Nilamben"}, spouse:{gu:"ભરત",en:"Bharat"}, gender:"female",
+                      children:[{id:"hani",name:{gu:"હની",en:"Hani"},gender:"male"}]}
+                  ]},
+                { id:"babhabhai", name:{gu:"બભાભાઈ",en:"Babhabhai"}, spouse:{gu:"કાંતાબેન",en:"Kantaben"}, gender:"male",
+                  children:[
+                    {id:"girishbhai",name:{gu:"ગીરીશભાઈ",en:"Girishbhai"},gender:"male"},
+                    { id:"rakeshbhai", name:{gu:"રાકેશભાઈ",en:"Rakeshbhai"}, spouse:{gu:"લક્ષ્મીબેન",en:"Laxmiben"}, gender:"male",
+                      children:[
+                        {id:"yamini",name:{gu:"યામિની",en:"Yamini"},gender:"female"},
+                        {id:"poonam",name:{gu:"પૂનમ",en:"Poonam"},gender:"female"}
+                      ]},
+                    { id:"sumitraben", name:{gu:"સુમિત્રાબેન",en:"Sumitraben"}, gender:"female",
+                      children:[
+                        {id:"sachin",name:{gu:"સચિન",en:"Sachin"},gender:"male"},
+                        {id:"kinjal",name:{gu:"કિંજલ",en:"Kinjal"},gender:"female"}
+                      ]}
+                  ]},
+                {id:"manguben",name:{gu:"મંગુબેન",en:"Manguben"},gender:"female"},
+                {id:"nathiben",name:{gu:"નાથીબેન",en:"Nathiben"},gender:"female"},
+                {id:"savitaben",name:{gu:"સવિતાબેન",en:"Savitaben"},gender:"female"}
+              ]}
+          ]},
+        { id:"amukhram", name:{gu:"અમુલખરામ",en:"Amukhram"}, spouse:{gu:"રઈબેન",en:"Raiben"}, gender:"male",
+          children:[
+            {id:"revabhai",name:{gu:"રેવાભાઈ",en:"Revabhai"},gender:"male",note:{gu:"નિ:સંતાન",en:"No children"}},
+            {id:"jamnaben",name:{gu:"જમનાબેન",en:"Jamnaben"},gender:"female"}
+          ]},
+        {id:"danabhai",name:{gu:"દાનાભાઈ",en:"Danabhai"},spouse:{gu:"જોઈતીબેન",en:"Joitiben"},gender:"male",note:{gu:"નિ:સંતાન",en:"No children"}},
+        { id:"prabhudas", name:{gu:"પ્રભુદાસ",en:"Prabhudas"}, gender:"male",
+          children:[
+            { id:"morarjibhai", name:{gu:"મોરારજીભાઈ",en:"Morarjibhai"}, gender:"male",
+              children:[
+                { id:"khushalbhai", name:{gu:"ખુશલભાઈ",en:"Khushalbhai"}, spouse:{gu:"શકરીબેન",en:"Shakariben"}, gender:"male",
+                  children:[
+                    { id:"ramanbhai2", name:{gu:"રમણભાઈ",en:"Ramanbhai"}, spouse:{gu:"લક્ષ્મીબેન",en:"Laxmiben"}, gender:"male",
+                      children:[
+                        {id:"jitendrabhai",name:{gu:"જીતેન્દ્રભાઈ",en:"Jitendrabhai"},gender:"male"},
+                        { id:"sangitaben", name:{gu:"સાંગીતાબેન",en:"Sangitaben"}, spouse:{gu:"ચેતન",en:"Chetan"}, gender:"female",
+                          children:[
+                            {id:"dishvi",name:{gu:"દિશ્વી",en:"Dishvi"},gender:"female"},
+                            {id:"jainam",name:{gu:"જૈનમ",en:"Jainam"},gender:"male"}
+                          ]},
+                        { id:"shashikant", name:{gu:"શશીકાંત",en:"Shashikant"}, spouse:{gu:"રૂપલ",en:"Rupal"}, gender:"male",
+                          children:[
+                            {id:"radhe",name:{gu:"રાધે",en:"Radhe"},gender:"male"},
+                            {id:"vipsa",name:{gu:"વિપ્સા",en:"Vipsa"},gender:"female"}
+                          ]}
+                      ]},
+                    {id:"joitiben2",name:{gu:"જોઈતીબેન",en:"Joitiben"},gender:"female"}
+                  ]},
+                {id:"tribhovanbhai",name:{gu:"ત્રિભોવનભાઈ",en:"Tribhovanbhai"},gender:"male",note:{gu:"નિ:સંતાન",en:"No children"}},
+                { id:"gangarambhai", name:{gu:"ગંગારામભાઈ",en:"Gangarambhai"}, gender:"male",
+                  children:[
+                    { id:"nitinkumar", name:{gu:"નીતીનકુમાર",en:"Nitinkumar"}, spouse:{gu:"ભાવનાબેન",en:"Bhavnaben"}, gender:"male",
+                      children:[
+                        {id:"monil",name:{gu:"મોનીલ",en:"Monil"},gender:"male"},
+                        {id:"jigar2",name:{gu:"જીગર",en:"Jigar"},gender:"male"},
+                        {id:"vandita",name:{gu:"વાંદિતા",en:"Vandita"},gender:"female"}
+                      ]},
+                    {id:"pramodbhai",name:{gu:"પ્રમોદભાઈ",en:"Pramodbhai"},gender:"male"},
+                    {id:"krishnaben",name:{gu:"કૃષ્ણાબેન",en:"Krishnaben"},gender:"female"},
+                    {id:"minaben",name:{gu:"મીનાબેન",en:"Minaben"},gender:"female"},
+                    {id:"alkaben",name:{gu:"અલ્કાબેન",en:"Alkaben"},gender:"female"}
+                  ]}
+              ]},
+            {id:"kishorbhai",name:{gu:"કિશોરભાઈ",en:"Kishorbhai"},gender:"male",note:{gu:"નિ:સંતાન",en:"No children"}},
+            { id:"motibhai", name:{gu:"મોતીભાઈ",en:"Motibhai"}, spouse:{gu:"વજીબેન",en:"Vajiben"}, gender:"male",
+              children:[{id:"muliben",name:{gu:"મુળીબેન",en:"Muliben"},spouse:{gu:"કાશીરામ",en:"Kashiram"},gender:"female"}]},
+            {id:"gangaben",name:{gu:"ગાંગાબેન",en:"Gangaben"},gender:"female"},
+            {id:"sankuben",name:{gu:"સાંકુબેન",en:"Sankuben"},gender:"female"},
+            {id:"ambaben",name:{gu:"અંબાબેન",en:"Ambaben"},gender:"female"}
+          ]},
+        { id:"purushottamdas", name:{gu:"પુરુષોત્તમદાસ",en:"Purushottamdas"}, gender:"male",
+          children:[
+            { id:"nanabhai", name:{gu:"નાનાભાઈ",en:"Nanabhai"}, spouse:{gu:"જોઈતીબેન",en:"Joitiben"}, gender:"male",
+              children:[
+                { id:"chaturbhai", name:{gu:"ચતુરભાઈ",en:"Chaturbhai"}, spouse:{gu:"ભગવતીબેન",en:"Bhagwatiben"}, gender:"male",
+                  children:[
+                    { id:"jasmin", name:{gu:"જસ્મીન",en:"Jasmin"}, spouse:{gu:"અજયકુમાર",en:"Ajaykumar"}, gender:"female",
+                      children:[
+                        {id:"rishit",name:{gu:"રીશીત",en:"Rishit"},gender:"male"},
+                        {id:"dhanya",name:{gu:"ધન્યા",en:"Dhanya"},gender:"female"}
+                      ]},
+                    { id:"tejas", name:{gu:"તેજસ",en:"Tejas"}, spouse:{gu:"મિત્તલ",en:"Mittal"}, gender:"male",
+                      children:[
+                        {id:"tulasi",name:{gu:"તુલસી",en:"Tulasi"},gender:"female"},
+                        {id:"daksha",name:{gu:"દક્ષ",en:"Daksh"},gender:"male"}
+                      ]}
+                  ]},
+                { id:"satishkumar", name:{gu:"સતીષકુમાર",en:"Satishkumar"}, spouse:{gu:"કલ્પનાબેન",en:"Kalpanaben"}, gender:"male",
+                  children:[
+                    { id:"khusbuben", name:{gu:"ખુશ્બુબેન",en:"Khusbuben"}, spouse:{gu:"ચિરાગકુમાર",en:"Chiragkumar"}, gender:"female",
+                      children:[{id:"hasti",name:{gu:"હસ્તી",en:"Hasti"},gender:"female"}]},
+                    {id:"rahulkumar",name:{gu:"રાહુલકુમાર",en:"Rahulkumar"},gender:"male"}
+                  ]},
+                { id:"karunaben", name:{gu:"કરૂણાબેન",en:"Karunaben"}, spouse:{gu:"સૂર્યકાંતભાઈ",en:"Suryakantbhai"}, gender:"female",
+                  children:[
+                    {id:"dikshit",name:{gu:"દિક્ષિત",en:"Dikshit"},gender:"male"},
+                    {id:"jay2",name:{gu:"જય",en:"Jay"},gender:"male"}
+                  ]},
+                {id:"raiben2",name:{gu:"રઈબેન",en:"Raiben"},gender:"female"},
+                {id:"rahisaben",name:{gu:"રહિશાબેન",en:"Rahisaben"},gender:"female"}
+              ]}
+          ]},
+        {id:"jiviben",name:{gu:"જીવીબેન",en:"Jiviben"},gender:"female"}
+      ]}
+  ]
+};
+
+// ─── Utilities ──────────────────────────────────────────────────────────────
+function gt(obj, lang) {
+  if (!obj) return '';
+  if (typeof obj === 'string') return obj;
+  return obj[lang] || obj.gu || obj.en || '';
+}
+
+function findNode(node, id) {
+  if (node.id === id) return node;
+  if (node.children) for (const c of node.children) { const f = findNode(c, id); if (f) return f; }
+  return null;
+}
+
+function countAll(node) {
+  let t = 1, m = node.gender === 'male' ? 1 : 0, f = node.gender === 'female' ? 1 : 0;
+  if (node.children) for (const c of node.children) { const r = countAll(c); t += r.t; m += r.m; f += r.f; }
+  return { t, m, f };
+}
+
+// ─── Layout engine ──────────────────────────────────────────────────────────
+function leafCount(node, exp) {
+  if (!node.children || !node.children.length || !exp.has(node.id)) return 1;
+  return node.children.reduce((s, c) => s + leafCount(c, exp), 0);
+}
+
+function buildPos(node, depth, xStart, exp, pos) {
+  const lc = leafCount(node, exp);
+  const totalW = lc * (NW + HG) - HG;
+  pos[node.id] = {
+    x: xStart + (totalW - NW) / 2,
+    y: depth * (NH + VG),
+    depth
+  };
+  if (node.children && exp.has(node.id)) {
+    let cx = xStart;
+    for (const child of node.children) {
+      buildPos(child, depth + 1, cx, exp, pos);
+      cx += leafCount(child, exp) * (NW + HG);
+    }
+  }
+}
+
+function buildLines(node, pos, exp, lines) {
+  if (!node.children || !exp.has(node.id)) return;
+  const pp = pos[node.id]; if (!pp) return;
+  const px = pp.x + NW / 2;
+  const py = pp.y + NH;
+  const midY = py + VG / 2;
+  const cxs = node.children.map(c => pos[c.id]).filter(Boolean).map(p => p.x + NW / 2);
+  if (!cxs.length) return;
+  lines.push({ x1:px, y1:py, x2:px, y2:midY, k:`vp-${node.id}` });
+  if (cxs.length > 1)
+    lines.push({ x1:Math.min(...cxs), y1:midY, x2:Math.max(...cxs), y2:midY, k:`h-${node.id}` });
+  for (const child of node.children) {
+    const cp = pos[child.id]; if (!cp) continue;
+    const cx = cp.x + NW / 2;
+    lines.push({ x1:cx, y1:midY, x2:cx, y2:cp.y, k:`vc-${child.id}` });
+    buildLines(child, pos, exp, lines);
+  }
+}
+
+// ─── PersonCard ─────────────────────────────────────────────────────────────
+function PersonCard({ person, pos, lang, query, expanded, onToggle, onSelect }) {
+  const name = gt(person.name, lang);
+  const spouse = gt(person.spouse, lang);
+  const note = gt(person.note, lang);
+  const hasKids = person.children && person.children.length > 0;
+  const isExp = expanded.has(person.id);
+  const hl = query.length >= 2 && name.toLowerCase().includes(query.toLowerCase());
+  const t = TR[lang];
+
+  return (
+    <div
+      className={`pc ${person.gender}${person.isRoot ? ' root' : ''}${hl ? ' hl' : ''}`}
+      style={{ left: pos.x, top: pos.y }}
+      onClick={() => onSelect(person.id)}
+    >
+      <span className="pc-icon">{person.gender === 'male' ? '👨' : '👩'}</span>
+      {person.isRoot && <div className="pc-sub">{t.patriarch}</div>}
+      <div className={`pc-name${person.isRoot ? ' root-name' : ''}`}>{name}</div>
+      {person.isRoot && <div className="pc-sub" style={{marginTop:4,fontSize:'0.7rem'}}>{t.twoSons}</div>}
+      {spouse && <div className="pc-spouse">💑 {spouse}</div>}
+      {note && <div className="pc-note">({note})</div>}
+      {hasKids && (
+        <button className="exp-btn" onClick={e => { e.stopPropagation(); onToggle(person.id); }}>
+          {isExp ? '−' : '+'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─── Modal ───────────────────────────────────────────────────────────────────
+function Modal({ person, lang, onClose }) {
+  const t = TR[lang];
+  const name = gt(person.name, lang);
+  return (
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <div className="modal-hdr">
+          <h3 className="modal-title">{name}</h3>
+          <button className="modal-close" onClick={onClose}>✕</button>
+        </div>
+        <div>
+          <div className="modal-row"><span className="mlabel">👤 {t.name}:</span>{name}</div>
+          {person.spouse && <div className="modal-row"><span className="mlabel">💑 {t.spouse}:</span>{gt(person.spouse, lang)}</div>}
+          <div className="modal-row"><span className="mlabel">{person.gender==='male'?'👨':'👩'} {t.gender}:</span>{person.gender==='male'?t.male:t.female}</div>
+          {person.note && <div className="modal-row"><span className="mlabel">📝 {t.note}:</span>{gt(person.note, lang)}</div>}
+          {person.children && person.children.length > 0 && (
+            <div className="ch-list">
+              <h4>👶 {t.children} ({person.children.length}):</h4>
+              <ul>{person.children.map(c => <li key={c.id}>{c.gender==='male'?'👦':'👧'} {gt(c.name,lang)}</li>)}</ul>
             </div>
-            <div class="zoom-controls">
-                <button class="btn zoom-btn" onclick="zoomIn()">+</button>
-                <button class="btn zoom-btn" onclick="zoomOut()">−</button>
-                <button class="btn zoom-btn" onclick="resetView()">⌂</button>
-            </div>
-            <button class="btn" onclick="expandAll()">📂 બધા ખોલો</button>
-            <button class="btn" onclick="collapseAll()">📁 બધા બંધ</button>
+          )}
         </div>
-    </header>
-
-    <div class="stats-bar">
-        <div class="stat">
-            <span class="stat-icon">👨‍👩‍👧‍👦</span>
-            <span>કુલ સભ્યો: <span class="stat-value" id="totalMembers">0</span></span>
-        </div>
-        <div class="stat">
-            <span class="stat-icon">🌳</span>
-            <span>પેઢીઓ: <span class="stat-value">7+</span></span>
-        </div>
-        <div class="stat">
-            <span class="stat-icon">👨</span>
-            <span>પુરુષ: <span class="stat-value" id="maleCount">0</span></span>
-        </div>
-        <div class="stat">
-            <span class="stat-icon">👩</span>
-            <span>સ્ત્રી: <span class="stat-value" id="femaleCount">0</span></span>
-        </div>
+      </div>
     </div>
+  );
+}
 
-    <div class="tree-container" id="treeContainer">
-        <div class="tree-wrapper" id="treeWrapper">
-            <div class="tree" id="familyTree">
-                <!-- Tree will be generated by JavaScript -->
-            </div>
+// ─── App ─────────────────────────────────────────────────────────────────────
+function App() {
+  const [lang, setLang] = useState('gu');
+  const [expanded, setExpanded] = useState(new Set(['sankalchand']));
+  const [selId, setSelId] = useState(null);
+  const [query, setQuery] = useState('');
+  const [tfm, setTfm] = useState({ x: 0, y: 30, scale: 0.65 });
+  const drag = useRef(null);
+  const touch = useRef(null);
+  const containerRef = useRef(null);
+
+  // Compute layout positions
+  const pos = useMemo(() => {
+    const p = {};
+    buildPos(FAMILY, 0, 50, expanded, p);
+    return p;
+  }, [expanded]);
+
+  // Compute SVG lines
+  const lines = useMemo(() => {
+    const ls = [];
+    buildLines(FAMILY, pos, expanded, ls);
+    return ls;
+  }, [pos, expanded]);
+
+  // Canvas size
+  const canvasW = useMemo(() => Math.max(...Object.values(pos).map(p => p.x + NW + 60), 400), [pos]);
+  const canvasH = useMemo(() => Math.max(...Object.values(pos).map(p => p.y + NH + 60), 300), [pos]);
+
+  // Compute generation depths for labels
+  const genDepths = useMemo(() => {
+    const depths = new Set(Object.values(pos).map(p => p.depth));
+    return [...depths].sort((a, b) => a - b);
+  }, [pos]);
+
+  // Center on mount
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const cw = containerRef.current.clientWidth;
+    setTfm(t => ({ ...t, x: Math.max(20, (cw - canvasW * t.scale) / 2) }));
+  }, [canvasW]);
+
+  const handleMouseDown = useCallback((e) => {
+    if (e.target.closest('.pc') || e.target.closest('.exp-btn')) return;
+    drag.current = { sx: e.clientX - tfm.x, sy: e.clientY - tfm.y };
+  }, [tfm]);
+
+  const handleMouseMove = useCallback((e) => {
+    if (!drag.current) return;
+    setTfm(t => ({ ...t, x: e.clientX - drag.current.sx, y: e.clientY - drag.current.sy }));
+  }, []);
+
+  const handleMouseUp = useCallback(() => { drag.current = null; }, []);
+
+  const handleWheel = useCallback((e) => {
+    e.preventDefault();
+    const d = e.deltaY > 0 ? -0.08 : 0.08;
+    setTfm(t => ({ ...t, scale: Math.min(Math.max(0.12, t.scale + d), 2.5) }));
+  }, []);
+
+  const handleTouchStart = useCallback((e) => {
+    if (e.touches.length === 1)
+      touch.current = { sx: e.touches[0].clientX - tfm.x, sy: e.touches[0].clientY - tfm.y };
+  }, [tfm]);
+
+  const handleTouchMove = useCallback((e) => {
+    if (e.touches.length === 1 && touch.current) {
+      e.preventDefault();
+      setTfm(t => ({ ...t, x: e.touches[0].clientX - touch.current.sx, y: e.touches[0].clientY - touch.current.sy }));
+    }
+  }, []);
+
+  const toggleExpand = (id) => {
+    setExpanded(prev => {
+      const n = new Set(prev);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+  };
+
+  const expandAll = () => {
+    const ids = new Set();
+    function col(n) { if (n.children && n.children.length) { ids.add(n.id); n.children.forEach(col); } }
+    col(FAMILY);
+    setExpanded(ids);
+  };
+
+  const collapseAll = () => setExpanded(new Set());
+
+  const resetView = () => {
+    const cw = containerRef.current?.clientWidth || 800;
+    setTfm({ x: Math.max(20, (cw - canvasW * 0.65) / 2), y: 30, scale: 0.65 });
+  };
+
+  const changeLang = (l) => {
+    setLang(l);
+    document.body.classList.toggle('english', l === 'en');
+  };
+
+  useEffect(() => {
+    const h = (e) => {
+      if (e.key === 'Escape') setSelId(null);
+      if ((e.key === '+' || e.key === '=') && !e.target.matches('input'))
+        setTfm(t => ({ ...t, scale: Math.min(t.scale + 0.12, 2.5) }));
+      if (e.key === '-' && !e.target.matches('input'))
+        setTfm(t => ({ ...t, scale: Math.max(t.scale - 0.12, 0.12) }));
+    };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, []);
+
+  const t = TR[lang];
+  const stats = useMemo(() => countAll(FAMILY), []);
+  const selPerson = selId ? findNode(FAMILY, selId) : null;
+
+  return (
+    <>
+      {/* Header */}
+      <header className="header">
+        <h1>🙏 {t.title}</h1>
+        <div className="controls">
+          <div className="lang-toggle">
+            <button className={`lang-btn${lang==='gu'?' active':''}`} onClick={() => changeLang('gu')}>ગુજરાતી</button>
+            <button className={`lang-btn${lang==='en'?' active':''}`} onClick={() => changeLang('en')}>English</button>
+          </div>
+          <div className="search-box">
+            <input type="text" placeholder={t.search} value={query} onChange={e => setQuery(e.target.value)} />
+          </div>
+          <div className="zoom-controls">
+            <button className="btn zoom-btn" onClick={() => setTfm(t => ({...t, scale: Math.min(t.scale+0.12,2.5)}))}>+</button>
+            <button className="btn zoom-btn" onClick={() => setTfm(t => ({...t, scale: Math.max(t.scale-0.12,0.12)}))}>−</button>
+            <button className="btn zoom-btn" onClick={resetView}>⌂</button>
+          </div>
+          <button className="btn" onClick={expandAll}>{t.expandAll}</button>
+          <button className="btn" onClick={collapseAll}>{t.collapseAll}</button>
         </div>
-    </div>
+      </header>
 
-    <div class="legend">
-        <h4>સંકેત (Legend)</h4>
-        <div class="legend-item">
-            <div class="legend-color male"></div>
-            <span>પુરુષ (Male)</span>
+      {/* Stats bar */}
+      <div className="stats-bar">
+        <div className="stat">👨‍👩‍👧‍👦 {t.members}: <strong>{stats.t}</strong></div>
+        <div className="stat">🌳 {t.generations}: <strong>7+</strong></div>
+        <div className="stat">👨 {t.male}: <strong>{stats.m}</strong></div>
+        <div className="stat">👩 {t.female}: <strong>{stats.f}</strong></div>
+      </div>
+
+      {/* Tree canvas */}
+      <div
+        ref={containerRef}
+        className="tree-container"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={() => { touch.current = null; }}
+      >
+        <div
+          className="tree-wrapper"
+          style={{ transform: `translate(${tfm.x}px,${tfm.y}px) scale(${tfm.scale})`, width: canvasW, height: canvasH }}
+        >
+          {/* Generation row labels */}
+          {genDepths.map(d => {
+            const yPos = d * (NH + VG) + NH / 2 - 9;
+            return (
+              <div key={d} className="gen-badge" style={{ top: yPos }}>
+                {t.genLabel} {d + 1}
+              </div>
+            );
+          })}
+
+          {/* SVG connector lines */}
+          <svg
+            width={canvasW}
+            height={canvasH}
+            style={{ position:'absolute', top:0, left:0, pointerEvents:'none', overflow:'visible' }}
+          >
+            {lines.map(l => (
+              <line key={l.k} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
+                stroke="#d4af37" strokeWidth="2" strokeLinecap="round" />
+            ))}
+          </svg>
+
+          {/* Person cards */}
+          {Object.entries(pos).map(([id, p]) => {
+            const person = findNode(FAMILY, id);
+            if (!person) return null;
+            return (
+              <PersonCard
+                key={id}
+                person={person}
+                pos={p}
+                lang={lang}
+                query={query}
+                expanded={expanded}
+                onToggle={toggleExpand}
+                onSelect={setSelId}
+              />
+            );
+          })}
         </div>
-        <div class="legend-item">
-            <div class="legend-color female"></div>
-            <span>સ્ત્રી (Female)</span>
-        </div>
-    </div>
+      </div>
 
-    <div class="instructions">
-        <h4>સૂચનાઓ</h4>
-        <p>🖱️ ખેંચો: ઝાડ ખસેડો</p>
-        <p>🔍 +/−: ઝૂમ કરો</p>
-        <p>👆 ક્લિક: વિગતો જુઓ</p>
-        <p>⊕ બટન: સંતાનો જુઓ</p>
-    </div>
+      {/* Legend */}
+      <div className="legend">
+        <h4>{t.legend}</h4>
+        <div className="legend-item"><div className="lc male"></div>{t.male}</div>
+        <div className="legend-item"><div className="lc female"></div>{t.female}</div>
+      </div>
 
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal">
-            <div class="modal-header">
-                <h3 class="modal-title" id="modalTitle"></h3>
-                <button class="modal-close" onclick="closeModal()">✕</button>
-            </div>
-            <div class="modal-content" id="modalContent"></div>
-        </div>
-    </div>
+      {/* Instructions */}
+      <div className="instr">
+        <h4>{t.instrTitle}</h4>
+        {t.instrs.map((i,k) => <p key={k}>{i}</p>)}
+      </div>
 
-    <script>
-        // Complete Family Tree Data extracted from PDF
-        const familyData = {
-            id: 'sankalchand',
-            name: 'સાંકળચંદદાસ',
-            gender: 'male',
-            isRoot: true,
-            children: [
-                {
-                    id: 'nagardas',
-                    name: 'નાગરદાસ',
-                    spouse: '',
-                    gender: 'male',
-                    branch: '૧. નાગરદાસ સાંકળચંદનો પરિવાર',
-                    children: [
-                        {
-                            id: 'hathiram',
-                            name: 'હાથીરામ',
-                            spouse: 'માણેકબેન',
-                            gender: 'male',
-                            children: [
-                                {
-                                    id: 'bulkhidas',
-                                    name: 'બુલખીદાસ',
-                                    spouse: 'મણીબેન',
-                                    gender: 'male',
-                                    children: [
-                                        {
-                                            id: 'joitabhai',
-                                            name: 'જોઈતાભાઇ',
-                                            spouse: 'જોઈતીબેન',
-                                            gender: 'male',
-                                            children: [
-                                                {
-                                                    id: 'bhupendrabhai',
-                                                    name: 'ભુપેન્દ્રભાઈ',
-                                                    spouse: 'ભગવતીબેન',
-                                                    gender: 'male',
-                                                    children: [
-                                                        { id: 'maneshbhai', name: 'મનેષભાઈ', spouse: 'સ્નેહલબેન', gender: 'male', children: [{ id: 'trisha', name: 'ત્રિશા', gender: 'female' }] },
-                                                        { id: 'kaushikkumar', name: 'કૌશિકકુમાર', spouse: 'કાશ્મિની', gender: 'male', children: [{ id: 'darsh', name: 'દર્ષ', gender: 'male' }] }
-                                                    ]
-                                                },
-                                                { id: 'anandiben1', name: 'આનંદીબેન', gender: 'female' },
-                                                { id: 'hansaben', name: 'હંસાબેન', gender: 'female' },
-                                                { id: 'rasilaben', name: 'રસીલાબેન', gender: 'female' }
-                                            ]
-                                        },
-                                        {
-                                            id: 'mangalbhai1',
-                                            name: 'મંગળભાઈ',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'vishnubhai1', name: 'વિષ્ણુભાઈ', spouse: 'હસુમતીબેન', gender: 'male', children: [{ id: 'chiragkumar1', name: 'ચિરાગકુમાર', gender: 'male' }, { id: 'uttamkumar', name: 'ઉત્તમકુમાર', gender: 'male' }] },
-                                                { id: 'bhagwatiben1', name: 'ભગવતીબેન', gender: 'female' },
-                                                { id: 'madhuben1', name: 'મધુબેન', gender: 'female' }
-                                            ]
-                                        },
-                                        {
-                                            id: 'chimanbhai',
-                                            name: 'ચીમનભાઈ',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'shaktibhai', name: 'શક્તિભાઈ', spouse: 'પાલીબેન', gender: 'male', children: [{ id: 'darshana', name: 'દર્શના', gender: 'female' }, { id: 'kuntal', name: 'કુંતલ', gender: 'female' }, { id: 'bhaumik', name: 'ભૌમિક', gender: 'male' }] },
-                                                { id: 'dilipbhai', name: 'દિલીપભાઈ', spouse: 'ચંદ્રિકાબેન', gender: 'male', children: [{ id: 'devanshi', name: 'દેવાંશી', gender: 'female' }, { id: 'sagar', name: 'સાગર', spouse: 'પ્રગતિ', gender: 'male' }] },
-                                                { id: 'vijaybhai1', name: 'વિજયભાઈ', spouse: 'સવિતાબેન', gender: 'male', children: [{ id: 'ami', name: 'અમી', gender: 'female' }, { id: 'nil', name: 'નીલ', gender: 'male' }] },
-                                                { id: 'shakuntalaben1', name: 'શકુંતલાબેન', gender: 'female' },
-                                                { id: 'minakshiben', name: 'મીનાક્ષીબેન', gender: 'female' }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                { id: 'hatiben', name: 'હતીબેન', gender: 'female' },
-                                { id: 'raiben', name: 'રઈબેન', gender: 'female' },
-                                { id: 'parvatiben', name: 'પાર્વતીબેન', gender: 'female' }
-                            ]
-                        },
-                        {
-                            id: 'shivabhai',
-                            name: 'શીવાભાઈ',
-                            gender: 'male',
-                            children: [
-                                { id: 'menaben', name: 'મેનાબેન', gender: 'female' }
-                            ]
-                        },
-                        {
-                            id: 'bechardas',
-                            name: 'બેચરદાસ',
-                            spouse: 'રેવાબેન',
-                            gender: 'male',
-                            children: [
-                                { id: 'raviben', name: 'રવિબેન', gender: 'female' },
-                                { id: 'puriben', name: 'પુરીબેન', gender: 'female' },
-                                { id: 'miratben', name: 'મીરાતબેન', gender: 'female' }
-                            ]
-                        }
-                    ]
-                },
-                {
-                    id: 'madhavdas',
-                    name: 'માધવદાસ',
-                    spouse: '',
-                    gender: 'male',
-                    branch: '૨. માધવદાસ સાંકળચંદનો પરિવાર',
-                    children: [
-                        {
-                            id: 'mohanlal',
-                            name: 'મોહનલાલ',
-                            spouse: 'સંતોકબેન',
-                            gender: 'male',
-                            branchLabel: 'A. મોહનલાલ',
-                            children: [
-                                {
-                                    id: 'kodidas',
-                                    name: 'કોદીદાસ',
-                                    gender: 'male',
-                                    children: [
-                                        {
-                                            id: 'kalidas',
-                                            name: 'કાળીદાસ',
-                                            spouse: 'મોતીબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'vishnubhai2', name: 'વિષ્ણુભાઈ', spouse: 'ભગવતીબેન', gender: 'male', children: [
-                                                    { id: 'pratik', name: 'પ્રતિક', spouse: 'સ્મિતલ', gender: 'male', children: [{ id: 'ditya', name: 'દીત્યા', gender: 'female' }, { id: 'devisha', name: 'દેવિશા', gender: 'female' }] },
-                                                    { id: 'palak', name: 'પલક', spouse: 'અંકિતકુમાર', gender: 'female', children: [{ id: 'dhruvin', name: 'ધ્રુવિન', gender: 'male' }, { id: 'devam', name: 'દેવમ', gender: 'male' }] }
-                                                ]},
-                                                { id: 'gaurangbhai1', name: 'ગૌરાંગભાઈ', spouse: 'ઇલાબેન', gender: 'male', children: [{ id: 'nisarg', name: 'નિસર્ગ', gender: 'male' }, { id: 'khush', name: 'ખુશ', gender: 'male' }] },
-                                                { id: 'taraben', name: 'તારાબેન', spouse: 'બાબુલાલ', gender: 'female' },
-                                                { id: 'ramilaben', name: 'રમીલાબેન', spouse: 'કનુલાલ', gender: 'female' }
-                                            ]
-                                        },
-                                        { id: 'amthabhai', name: 'અમથાભાઈ', spouse: 'જીવીબેન', gender: 'male', note: 'નિ:સંતાન' },
-                                        {
-                                            id: 'chunibhai',
-                                            name: 'ચુનીભાઈ',
-                                            spouse: 'શકુંતલાબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'jayeshbhai', name: 'જયેશભાઈ', spouse: 'વનીતાબેન', gender: 'male', children: [{ id: 'karnav', name: 'કર્ણવ', spouse: 'તન્વી', gender: 'male' }] },
-                                                { id: 'hasumatiben', name: 'હસુમતીબેન', spouse: 'પ્રવીણકુમાર', gender: 'female', children: [
-                                                    { id: 'apshit', name: 'અપ્શિત', spouse: 'વત્સલ', gender: 'male', children: [{ id: 'moksh', name: 'મોક્ષ', gender: 'male' }] },
-                                                    { id: 'vandit', name: 'વાંદિત', spouse: 'શિવાની', gender: 'male', children: [{ id: 'vansh', name: 'વાંશ', gender: 'male' }, { id: 'sanvi', name: 'સાન્વી', gender: 'female' }] }
-                                                ]}
-                                            ]
-                                        },
-                                        { id: 'maniben', name: 'મણીબેન', gender: 'female' },
-                                        { id: 'divaben', name: 'દિવાબેન', gender: 'female' },
-                                        { id: 'kashibenK', name: 'કાશીબેન', gender: 'female' }
-                                    ]
-                                },
-                                {
-                                    id: 'hemabhai',
-                                    name: 'હેમાભાઈ',
-                                    spouse: 'સૂરજબેન',
-                                    gender: 'male',
-                                    children: [
-                                        {
-                                            id: 'mangalbhai2',
-                                            name: 'મંગળભાઈ',
-                                            spouse: 'ચિંતાળબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'anilbhai', name: 'અનિલભાઈ', spouse: 'ધારણાબેન', gender: 'male', children: [
-                                                    { id: 'zalak', name: 'ઝલક', spouse: 'જયમીન', gender: 'female', children: [{ id: 'diyan', name: 'દિયાન', gender: 'male' }] },
-                                                    { id: 'bhargav', name: 'ભાર્ગવ', gender: 'male' }
-                                                ]},
-                                                { id: 'dineshbhai1', name: 'દિનેશભાઈ', spouse: 'જિજ્ઞાશાબેન', gender: 'male', children: [
-                                                    { id: 'manan', name: 'મનન', spouse: 'શ્વેતા', gender: 'male', children: [{ id: 'siddha', name: 'સિધ્ધા', gender: 'female' }] },
-                                                    { id: 'shaurya', name: 'શૌર્ય', spouse: 'જ્હાનવી', gender: 'male' }
-                                                ]}
-                                            ]
-                                        },
-                                        {
-                                            id: 'sankalchand2',
-                                            name: 'સાંકળચંદ',
-                                            spouse: 'વાલીબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'dakshaben', name: 'દક્ષાબેન', spouse: 'સૌરભકુમાર', gender: 'female', children: [
-                                                    { id: 'roshni', name: 'રોશની', spouse: 'સવીલ', gender: 'female', children: [{ id: 'yagni', name: 'યાજ્ઞી', gender: 'female' }, { id: 'kanish', name: 'કનીશ', gender: 'male' }] },
-                                                    { id: 'parth1', name: 'પાર્થ', gender: 'male' }
-                                                ]},
-                                                { id: 'ashaben', name: 'આશાબેન', spouse: 'જિજ્ઞેશકુમાર', gender: 'female', children: [{ id: 'rajvi', name: 'રાજવી', gender: 'female' }, { id: 'mit', name: 'મિત', gender: 'male' }] },
-                                                { id: 'gautambhai', name: 'ગૌતમભાઈ', spouse: 'મનીષાબેન', gender: 'male', children: [{ id: 'om', name: 'ઓમ', gender: 'male' }, { id: 'namra', name: 'નમ્ર', gender: 'male' }, { id: 'ruchi', name: 'રૂચી', spouse: 'દીપલ', gender: 'female' }] }
-                                            ]
-                                        },
-                                        {
-                                            id: 'laxmanbhai',
-                                            name: 'લક્ષ્મણભાઈ',
-                                            spouse: 'શારદાબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'satishbhai1', name: 'સતીષભાઈ', spouse: 'ચેતનાબેન', gender: 'male', children: [
-                                                    { id: 'clips', name: 'ક્લિપ્સ', spouse: 'હાર્દિક', gender: 'female', children: [{ id: 'dhyan', name: 'ધ્યાન', gender: 'male' }] },
-                                                    { id: 'yatin', name: 'યતીન', spouse: 'દિપલ', gender: 'male', children: [{ id: 'sarvam', name: 'સર્વમ', gender: 'male' }] }
-                                                ]}
-                                            ]
-                                        },
-                                        {
-                                            id: 'ramanbhai',
-                                            name: 'રમણભાઈ',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'bharatbhai1', name: 'ભરતભાઈ', spouse: 'નીકેતાબેન', gender: 'male', children: [{ id: 'mishva', name: 'મિશ્વા', gender: 'female' }] },
-                                                { id: 'piyushbhai', name: 'પિયુષભાઈ', spouse: 'કામિનીબેન', gender: 'male', children: [{ id: 'bhavya', name: 'ભવ્ય', gender: 'male' }] },
-                                                { id: 'dhruti', name: 'ધૃતિ', spouse: 'ધ્રુવ', gender: 'female', children: [{ id: 'aariv', name: 'આરીવ', gender: 'male' }] }
-                                            ]
-                                        },
-                                        {
-                                            id: 'joitiben',
-                                            name: 'જોઈતીબેન',
-                                            spouse: 'અમૃતલાલ',
-                                            gender: 'female',
-                                            children: [
-                                                { id: 'jayantibhai', name: 'જયંતિભાઈ', spouse: 'દિશ્નાબેન', gender: 'male', children: [
-                                                    { id: 'niranjan', name: 'નિરંજન', spouse: 'કિંજલ', gender: 'male', children: [{ id: 'yug', name: 'યુગ', gender: 'male' }, { id: 'ayana', name: 'આયના', gender: 'female' }] },
-                                                    { id: 'bhavik', name: 'ભાવિક', spouse: 'જયદીપ', gender: 'female', children: [{ id: 'vrunda', name: 'વૃંદા', gender: 'female' }, { id: 'dhairya', name: 'ધૈર્ય', gender: 'male' }] }
-                                                ]},
-                                                { id: 'vishnubhai3', name: 'વિષ્ણુભાઈ', gender: 'male', note: 'અપરિણીત' },
-                                                { id: 'pradipbhai', name: 'પ્રદીપભાઈ', spouse: 'અંજનાબેન', gender: 'male', children: [
-                                                    { id: 'nidikit', name: 'નિદિકિત', spouse: 'સુમિત', gender: 'female', children: [{ id: 'ruransh', name: 'રૂરાંશ', gender: 'male' }] },
-                                                    { id: 'gaurang2', name: 'ગૌરાંગ', spouse: 'સોનલ', gender: 'male' }
-                                                ]},
-                                                { id: 'dineshbhai2', name: 'દિનેશભાઈ', spouse: 'પ્રજ્ઞાબેન', gender: 'male', children: [
-                                                    { id: 'shraddha', name: 'શ્રધ્ધા', gender: 'female', note: 'અપરિણીત' },
-                                                    { id: 'santosh', name: 'સંતોષ', spouse: 'કોમલ', gender: 'male', children: [{ id: 'nirvay', name: 'નિર્વય', gender: 'male' }] }
-                                                ]}
-                                            ]
-                                        },
-                                        { id: 'sharadaben2', name: 'શારદાબેન', gender: 'female', note: 'અપરિણીત' }
-                                    ]
-                                },
-                                {
-                                    id: 'kashiram',
-                                    name: 'કાશીરામ',
-                                    spouse: 'કુંવરબેન',
-                                    gender: 'male',
-                                    children: [
-                                        {
-                                            id: 'dahyabhai',
-                                            name: 'ડાહ્યાભાઈ',
-                                            spouse: 'રાઈબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'jagdishbhai', name: 'જગદીશભાઈ', spouse: 'મંજુલાબેન', gender: 'male', children: [{ id: 'mohil', name: 'મોહિલ', spouse: 'નિકેતા', gender: 'male', children: [{ id: 'chahat', name: 'ચાહત', gender: 'male' }] }] },
-                                                { id: 'maheshbhai', name: 'મહેશભાઈ', spouse: 'બીનાબેન', gender: 'male', children: [{ id: 'smit', name: 'સ્મિત', gender: 'male' }, { id: 'jay1', name: 'જય', spouse: 'વૈભવી', gender: 'male' }] },
-                                                { id: 'chetanbhai', name: 'ચેતનભાઈ', spouse: 'શર્મિષ્ઠાબેન', gender: 'male', children: [{ id: 'tanya', name: 'તાન્યા', gender: 'female' }, { id: 'takshak', name: 'તક્ષક', gender: 'male' }] },
-                                                { id: 'chandrikaben', name: 'ચંદ્રિકાબેન', spouse: 'અરવિંદકુમાર', gender: 'female', children: [{ id: 'jigar', name: 'જીગર', spouse: 'જાસ્મિન', gender: 'male', children: [{ id: 'namra2', name: 'નમ્ર', gender: 'male' }] }] },
-                                                { id: 'jyotsnaben', name: 'જ્યોત્સનાબેન', spouse: 'પ્રકાશ', gender: 'female', children: [{ id: 'hipsal', name: 'હિપ્સલ', gender: 'female' }, { id: 'parth2', name: 'પાર્થ', spouse: 'શીનલ', gender: 'male', children: [{ id: 'diyanshi', name: 'દીયાંશી', gender: 'female' }] }] },
-                                                { id: 'padmaben', name: 'પદ્માબેન', spouse: 'બીપીન', gender: 'female', children: [{ id: 'kinnar', name: 'કીન્નર', gender: 'male' }] },
-                                                { id: 'nilamben', name: 'નીલમબેન', spouse: 'ભરત', gender: 'female', children: [{ id: 'hani', name: 'હની', gender: 'male' }] }
-                                            ]
-                                        },
-                                        {
-                                            id: 'babhabhai',
-                                            name: 'બભાભાઈ',
-                                            spouse: 'કાંતાબેન',
-                                            gender: 'male',
-                                            children: [
-                                                { id: 'girishbhai', name: 'ગીરીશભાઈ', gender: 'male' },
-                                                { id: 'rakeshbhai', name: 'રાકેશભાઈ', spouse: 'લક્ષ્મીબેન', gender: 'male', children: [{ id: 'yamini', name: 'યામિની', gender: 'female' }, { id: 'poonam', name: 'પૂનમ', gender: 'female' }] },
-                                                { id: 'sumitraben', name: 'સુમિત્રાબેન', gender: 'female', children: [{ id: 'sachin', name: 'સચિન', gender: 'male' }, { id: 'kinjal', name: 'કિંજલ', gender: 'female' }] }
-                                            ]
-                                        },
-                                        { id: 'manguben', name: 'મંગુબેન', gender: 'female' },
-                                        { id: 'nathiben', name: 'નાથીબેન', gender: 'female' },
-                                        { id: 'savitaben', name: 'સવિતાબેન', gender: 'female' }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            id: 'amukhram',
-                            name: 'અમુલખરામ',
-                            spouse: 'રઈબેન',
-                            gender: 'male',
-                            branchLabel: 'B. અમુલખરામ',
-                            children: [
-                                { id: 'revabhai', name: 'રેવાભાઈ', gender: 'male', note: 'નિ:સંતાન' },
-                                { id: 'jamnaben', name: 'જમનાબેન', gender: 'female' }
-                            ]
-                        },
-                        {
-                            id: 'danabhai',
-                            name: 'દાનાભાઈ',
-                            spouse: 'જોઈતીબેન',
-                            gender: 'male',
-                            branchLabel: 'C. દાનાભાઈ',
-                            note: 'નિ:સંતાન'
-                        },
-                        {
-                            id: 'prabhudas',
-                            name: 'પ્રભુદાસ',
-                            gender: 'male',
-                            branchLabel: 'D. પ્રભુદાસ',
-                            children: [
-                                {
-                                    id: 'morarjibhai',
-                                    name: 'મોરારજીભાઈ',
-                                    gender: 'male',
-                                    children: [
-                                        { id: 'khushalbhai', name: 'ખુશલભાઈ', spouse: 'શકરીબેન', gender: 'male', children: [
-                                            { id: 'ramanbhai2', name: 'રમણભાઈ', spouse: 'લક્ષ્મીબેન', gender: 'male', children: [
-                                                { id: 'jitendrabhai', name: 'જીતેન્દ્રભાઈ', gender: 'male' },
-                                                { id: 'sangitaben', name: 'સાંગીતાબેન', spouse: 'ચેતન', gender: 'female', children: [{ id: 'dishvi', name: 'દિશ્વી', gender: 'female' }, { id: 'jainam', name: 'જૈનમ', gender: 'male' }] },
-                                                { id: 'shashikant', name: 'શશીકાંત', spouse: 'રૂપલ', gender: 'male', children: [{ id: 'radhe', name: 'રાધે', gender: 'male' }, { id: 'vipsa', name: 'વિપ્સા', gender: 'female' }] }
-                                            ]},
-                                            { id: 'joitiben2', name: 'જોઈતીબેન', gender: 'female' }
-                                        ]},
-                                        { id: 'tribhovanbhai', name: 'ત્રિભોવનભાઈ', gender: 'male', note: 'નિ:સંતાન' },
-                                        { id: 'gangarambhai', name: 'ગંગારામભાઈ', gender: 'male', children: [
-                                            { id: 'nitinkumar', name: 'નીતીનકુમાર', spouse: 'ભાવનાબેન', gender: 'male', children: [{ id: 'monil', name: 'મોનીલ', gender: 'male' }, { id: 'jigar2', name: 'જીગર', gender: 'male' }, { id: 'vandita', name: 'વાંદિતા', gender: 'female' }] },
-                                            { id: 'pramodbhai', name: 'પ્રમોદભાઈ', gender: 'male' },
-                                            { id: 'krishnaben', name: 'કૃષ્ણાબેન', gender: 'female' },
-                                            { id: 'minaben', name: 'મીનાબેન', gender: 'female' },
-                                            { id: 'alkaben', name: 'અલ્કાબેન', gender: 'female' }
-                                        ]}
-                                    ]
-                                },
-                                { id: 'kishorbhai', name: 'કિશોરભાઈ', gender: 'male', note: 'નિ:સંતાન' },
-                                { id: 'motibhai', name: 'મોતીભાઈ', spouse: 'વજીબેન', gender: 'male', children: [{ id: 'muliben', name: 'મુળીબેન', spouse: 'કાશીરામ', gender: 'female' }] },
-                                { id: 'gangaben', name: 'ગાંગાબેન', gender: 'female' },
-                                { id: 'sankuben', name: 'સાંકુબેન', gender: 'female' },
-                                { id: 'ambaben', name: 'અંબાબેન', gender: 'female' }
-                            ]
-                        },
-                        {
-                            id: 'purushottamdas',
-                            name: 'પુરુષોત્તમદાસ',
-                            gender: 'male',
-                            branchLabel: 'E. પુરુષોત્તમદાસ',
-                            children: [
-                                {
-                                    id: 'nanabhai',
-                                    name: 'નાનાભાઈ',
-                                    spouse: 'જોઈતીબેન',
-                                    gender: 'male',
-                                    children: [
-                                        { id: 'chaturbhai', name: 'ચતુરભાઈ', spouse: 'ભગવતીબેન', gender: 'male', children: [
-                                            { id: 'jasmin', name: 'જસ્મીન', spouse: 'અજયકુમાર', gender: 'female', children: [{ id: 'rishit', name: 'રીશીત', gender: 'male' }, { id: 'dhanya', name: 'ધન્યા', gender: 'female' }] },
-                                            { id: 'tejas', name: 'તેજસ', spouse: 'મિત્તલ', gender: 'male', children: [{ id: 'tulasi', name: 'તુલસી', gender: 'female' }, { id: 'daksha', name: 'દક્ષ', gender: 'male' }] }
-                                        ]},
-                                        { id: 'satishkumar', name: 'સતીષકુમાર', spouse: 'કલ્પનાબેન', gender: 'male', children: [
-                                            { id: 'khusbuben', name: 'ખુશ્બુબેન', spouse: 'ચિરાગકુમાર', gender: 'female', children: [{ id: 'hasti', name: 'હસ્તી', gender: 'female' }] },
-                                            { id: 'rahulkumar', name: 'રાહુલકુમાર', gender: 'male' }
-                                        ]},
-                                        { id: 'karunaben', name: 'કરૂણાબેન', spouse: 'સૂર્યકાંતભાઈ', gender: 'female', children: [{ id: 'dikshit', name: 'દિક્ષિત', gender: 'male' }, { id: 'jay2', name: 'જય', gender: 'male' }] },
-                                        { id: 'raiben2', name: 'રઈબેન', gender: 'female' },
-                                        { id: 'rahisaben', name: 'રહિશાબેન', gender: 'female' }
-                                    ]
-                                }
-                            ]
-                        },
-                        { id: 'jiviben', name: 'જીવીબેન', gender: 'female' }
-                    ]
-                }
-            ]
-        };
+      {/* Modal */}
+      {selPerson && <Modal person={selPerson} lang={lang} onClose={() => setSelId(null)} />}
+    </>
+  );
+}
 
-        // Global state
-        let scale = 0.8;
-        let translateX = 0;
-        let translateY = 0;
-        let isDragging = false;
-        let startX, startY;
-        let totalMembers = 0;
-        let maleCount = 0;
-        let femaleCount = 0;
-        let animationDelay = 0;
-
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            renderTree();
-            setupPanZoom();
-            setupSearch();
-            updateStats();
-            centerTree();
-        });
-
-        function renderTree() {
-            const treeEl = document.getElementById('familyTree');
-            treeEl.innerHTML = '';
-            animationDelay = 0;
-            
-            // Root - Sankalchand with his two sons as expandable children
-            const rootHtml = `
-                <div class="person male root-person" 
-                     style="animation-delay: 0s; min-width: 280px; padding: 25px; border-width: 4px;"
-                     data-id="${familyData.id}"
-                     data-name="${familyData.name}"
-                     onclick="showPersonDetail('${familyData.id}')">
-                    <span class="person-icon" style="font-size: 3.5rem;">👨</span>
-                    <div class="person-name" style="font-size: 1.4rem; margin: 10px 0;">મુખ્ય વડ</div>
-                    <div class="person-name" style="font-size: 1.6rem; font-weight: 700; color: var(--maroon);">${familyData.name}</div>
-                    <div style="margin-top: 10px; font-size: 0.9rem; color: #666;">બે પુત્રો: નાગરદાસ અને માધવદાસ</div>
-                    <button class="expand-btn" onclick="event.stopPropagation(); toggleChildren('${familyData.id}')" style="bottom: -15px; width: 34px; height: 34px; font-size: 1.2rem;">+</button>
-                    <div class="connector-line"></div>
-                </div>
-                <div class="sub-tree" id="subtree-${familyData.id}">
-                    <div class="children-container multiple" style="gap: 60px;">
-                        ${familyData.children.map(child => `
-                            <div class="branch">
-                                <div class="branch-label">${child.branch}</div>
-                                ${createFamilyBranch(child, 1)}
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-            
-            treeEl.innerHTML = rootHtml;
-        }
-
-        function createPersonCard(person, depth) {
-            if (!person) return '';
-            
-            totalMembers++;
-            if (person.gender === 'male') maleCount++;
-            else femaleCount++;
-            
-            animationDelay += 0.05;
-            const delay = Math.min(animationDelay, 2);
-            
-            const icon = person.gender === 'male' ? '👨' : '👩';
-            const hasChildren = person.children && person.children.length > 0;
-            
-            let html = `
-                <div class="person ${person.gender}" 
-                     style="animation-delay: ${delay}s"
-                     data-id="${person.id}"
-                     data-name="${person.name}"
-                     onclick="showPersonDetail('${person.id}')">
-                    <span class="person-icon">${icon}</span>
-                    <div class="person-name">${person.name}</div>
-                    ${person.spouse ? `<div class="person-spouse">${person.spouse}</div>` : ''}
-                    ${hasChildren ? `<button class="expand-btn" onclick="event.stopPropagation(); toggleChildren('${person.id}')">+</button>` : ''}
-                    ${hasChildren ? '<div class="connector-line"></div>' : ''}
-                </div>
-            `;
-            
-            if (hasChildren) {
-                html += `<div class="sub-tree" id="subtree-${person.id}">
-                    <div class="children-container ${person.children.length > 1 ? 'multiple' : ''}">
-                        ${person.children.map(child => `
-                            <div class="branch">
-                                ${createPersonCard(child, depth + 1)}
-                                ${child.children && child.children.length > 0 ? createChildrenSubtree(child, depth + 2) : ''}
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>`;
-            }
-            
-            return html;
-        }
-
-        function createFamilyBranch(person, depth) {
-            totalMembers++;
-            if (person.gender === 'male') maleCount++;
-            else femaleCount++;
-            
-            animationDelay += 0.05;
-            const delay = Math.min(animationDelay, 2);
-            
-            const icon = person.gender === 'male' ? '👨' : '👩';
-            const hasChildren = person.children && person.children.length > 0;
-            
-            let html = `
-                <div class="person ${person.gender}"
-                     style="animation-delay: ${delay}s"
-                     data-id="${person.id}"
-                     data-name="${person.name}"
-                     onclick="showPersonDetail('${person.id}')">
-                    <span class="person-icon">${icon}</span>
-                    <div class="person-name">${person.name}</div>
-                    ${person.spouse ? `<div class="person-spouse">${person.spouse}</div>` : ''}
-                    ${person.note ? `<div style="font-size: 0.75rem; color: #888; margin-top: 5px;">(${person.note})</div>` : ''}
-                    ${hasChildren ? `<button class="expand-btn" onclick="event.stopPropagation(); toggleChildren('${person.id}')">+</button>` : ''}
-                </div>
-            `;
-            
-            if (hasChildren) {
-                html += `<div class="sub-tree" id="subtree-${person.id}">
-                    <div class="children-container ${person.children.length > 1 ? 'multiple' : ''}">
-                        ${person.children.map(child => `
-                            <div class="branch">
-                                ${child.branchLabel ? `<div class="branch-label" style="font-size: 0.75rem; padding: 5px 12px;">${child.branchLabel}</div>` : ''}
-                                ${createFamilyBranch(child, depth + 1)}
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>`;
-            }
-            
-            return html;
-        }
-
-        function createChildrenSubtree(person, depth) {
-            if (!person.children || person.children.length === 0) return '';
-            
-            return `<div class="sub-tree" id="subtree-${person.id}">
-                <div class="children-container ${person.children.length > 1 ? 'multiple' : ''}">
-                    ${person.children.map(child => `
-                        <div class="branch">
-                            ${createPersonCard(child, depth)}
-                        </div>
-                    `).join('')}
-                </div>
-            </div>`;
-        }
-
-        function toggleChildren(id) {
-            const subtree = document.getElementById(`subtree-${id}`);
-            const btn = document.querySelector(`[data-id="${id}"] .expand-btn`);
-            
-            if (subtree) {
-                subtree.classList.toggle('expanded');
-                btn.textContent = subtree.classList.contains('expanded') ? '−' : '+';
-            }
-        }
-
-        function expandAll() {
-            document.querySelectorAll('.sub-tree').forEach(el => {
-                el.classList.add('expanded');
-            });
-            document.querySelectorAll('.expand-btn').forEach(btn => {
-                btn.textContent = '−';
-            });
-        }
-
-        function collapseAll() {
-            document.querySelectorAll('.sub-tree').forEach(el => {
-                el.classList.remove('expanded');
-            });
-            document.querySelectorAll('.expand-btn').forEach(btn => {
-                btn.textContent = '+';
-            });
-        }
-
-        function findPerson(data, id) {
-            if (data.id === id) return data;
-            if (data.children) {
-                for (let child of data.children) {
-                    const found = findPerson(child, id);
-                    if (found) return found;
-                }
-            }
-            return null;
-        }
-
-        function showPersonDetail(id) {
-            const person = findPerson(familyData, id);
-            if (!person) return;
-            
-            const modal = document.getElementById('modalOverlay');
-            const title = document.getElementById('modalTitle');
-            const content = document.getElementById('modalContent');
-            
-            title.textContent = person.name;
-            
-            let html = `
-                <p><span class="label">👤 નામ:</span> ${person.name}</p>
-                ${person.spouse ? `<p><span class="label">💑 પત્ની/પતિ:</span> ${person.spouse}</p>` : ''}
-                <p><span class="label">${person.gender === 'male' ? '👨' : '👩'} જાતિ:</span> ${person.gender === 'male' ? 'પુરુષ' : 'સ્ત્રી'}</p>
-                ${person.note ? `<p><span class="label">📝 નોંધ:</span> ${person.note}</p>` : ''}
-            `;
-            
-            if (person.children && person.children.length > 0) {
-                html += `<div class="children-list">
-                    <h4>👶 સંતાનો (${person.children.length}):</h4>
-                    <ul>
-                        ${person.children.map(child => `<li>${child.gender === 'male' ? '👦' : '👧'} ${child.name}</li>`).join('')}
-                    </ul>
-                </div>`;
-            }
-            
-            content.innerHTML = html;
-            modal.classList.add('active');
-        }
-
-        function closeModal() {
-            document.getElementById('modalOverlay').classList.remove('active');
-        }
-
-        function setupPanZoom() {
-            const container = document.getElementById('treeContainer');
-            const wrapper = document.getElementById('treeWrapper');
-            
-            container.addEventListener('mousedown', (e) => {
-                if (e.target.closest('.person') || e.target.closest('.expand-btn')) return;
-                isDragging = true;
-                startX = e.clientX - translateX;
-                startY = e.clientY - translateY;
-                container.style.cursor = 'grabbing';
-            });
-            
-            document.addEventListener('mousemove', (e) => {
-                if (!isDragging) return;
-                translateX = e.clientX - startX;
-                translateY = e.clientY - startY;
-                updateTransform();
-            });
-            
-            document.addEventListener('mouseup', () => {
-                isDragging = false;
-                document.getElementById('treeContainer').style.cursor = 'grab';
-            });
-            
-            container.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                const delta = e.deltaY > 0 ? -0.1 : 0.1;
-                scale = Math.min(Math.max(0.2, scale + delta), 2);
-                updateTransform();
-            });
-            
-            // Touch support
-            let touchStartX, touchStartY;
-            container.addEventListener('touchstart', (e) => {
-                if (e.touches.length === 1) {
-                    touchStartX = e.touches[0].clientX - translateX;
-                    touchStartY = e.touches[0].clientY - translateY;
-                }
-            });
-            
-            container.addEventListener('touchmove', (e) => {
-                if (e.touches.length === 1) {
-                    e.preventDefault();
-                    translateX = e.touches[0].clientX - touchStartX;
-                    translateY = e.touches[0].clientY - touchStartY;
-                    updateTransform();
-                }
-            });
-        }
-
-        function updateTransform() {
-            const wrapper = document.getElementById('treeWrapper');
-            wrapper.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
-        }
-
-        function zoomIn() {
-            scale = Math.min(scale + 0.2, 2);
-            updateTransform();
-        }
-
-        function zoomOut() {
-            scale = Math.max(scale - 0.2, 0.2);
-            updateTransform();
-        }
-
-        function resetView() {
-            scale = 0.8;
-            centerTree();
-        }
-
-        function centerTree() {
-            const container = document.getElementById('treeContainer');
-            const wrapper = document.getElementById('treeWrapper');
-            
-            translateX = (container.clientWidth - wrapper.scrollWidth * scale) / 2;
-            translateY = 50;
-            updateTransform();
-        }
-
-        function setupSearch() {
-            const input = document.getElementById('searchInput');
-            
-            input.addEventListener('input', (e) => {
-                const query = e.target.value.toLowerCase().trim();
-                
-                document.querySelectorAll('.person.highlight').forEach(el => {
-                    el.classList.remove('highlight');
-                });
-                
-                if (query.length < 2) return;
-                
-                document.querySelectorAll('.person').forEach(el => {
-                    const name = el.dataset.name?.toLowerCase() || '';
-                    if (name.includes(query)) {
-                        el.classList.add('highlight');
-                        
-                        // Expand parent trees
-                        let parent = el.parentElement;
-                        while (parent) {
-                            if (parent.classList.contains('sub-tree')) {
-                                parent.classList.add('expanded');
-                                const personId = parent.id.replace('subtree-', '');
-                                const btn = document.querySelector(`[data-id="${personId}"] .expand-btn`);
-                                if (btn) btn.textContent = '−';
-                            }
-                            parent = parent.parentElement;
-                        }
-                        
-                        // Scroll to first match
-                        setTimeout(() => {
-                            const rect = el.getBoundingClientRect();
-                            const container = document.getElementById('treeContainer');
-                            const containerRect = container.getBoundingClientRect();
-                            
-                            translateX -= (rect.left - containerRect.left - containerRect.width / 2 + rect.width / 2);
-                            translateY -= (rect.top - containerRect.top - containerRect.height / 2 + rect.height / 2);
-                            updateTransform();
-                        }, 100);
-                    }
-                });
-            });
-        }
-
-        function updateStats() {
-            // Recount
-            totalMembers = 0;
-            maleCount = 0;
-            femaleCount = 0;
-            countMembers(familyData);
-            
-            document.getElementById('totalMembers').textContent = totalMembers;
-            document.getElementById('maleCount').textContent = maleCount;
-            document.getElementById('femaleCount').textContent = femaleCount;
-        }
-
-        function countMembers(person) {
-            if (!person) return;
-            totalMembers++;
-            if (person.gender === 'male') maleCount++;
-            else if (person.gender === 'female') femaleCount++;
-            
-            if (person.children) {
-                person.children.forEach(child => countMembers(child));
-            }
-        }
-
-        // Close modal on outside click
-        document.getElementById('modalOverlay').addEventListener('click', (e) => {
-            if (e.target.id === 'modalOverlay') {
-                closeModal();
-            }
-        });
-
-        // Keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
-            if (e.key === '+' || e.key === '=') zoomIn();
-            if (e.key === '-') zoomOut();
-        });
-    </script>
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
 </body>
 </html>
