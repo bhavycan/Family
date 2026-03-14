@@ -1,0 +1,103 @@
+.card {
+  position: absolute;
+  padding: 11px 10px 14px;
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.25s, transform 0.25s;
+  box-shadow: 0 4px 14px var(--shadow);
+  user-select: none;
+}
+
+.male {
+  background: var(--male-bg);
+  border: 2.5px solid var(--male-border);
+}
+
+.female {
+  background: var(--female-bg);
+  border: 2.5px solid var(--female-border);
+}
+
+.card:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 14px 36px var(--shadow);
+  z-index: 50;
+}
+
+.root {
+  border: 4px solid var(--gold) !important;
+  background: linear-gradient(135deg, #fff9e6 0%, #f0e6d0 100%) !important;
+  box-shadow: 0 8px 28px rgba(212, 175, 55, 0.45) !important;
+}
+
+.highlight {
+  box-shadow: 0 0 0 3px var(--gold), 0 0 25px rgba(212, 175, 55, 0.7) !important;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.sub {
+  font-size: 0.72rem;
+  color: #888;
+  margin-bottom: 2px;
+}
+
+.name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  line-height: 1.3;
+}
+
+.rootName {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.spouse {
+  font-size: 0.72rem;
+  color: #666;
+  margin-top: 3px;
+}
+
+.note {
+  font-size: 0.68rem;
+  color: #999;
+  margin-top: 2px;
+  font-style: italic;
+}
+
+.expandBtn {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  background: var(--gold);
+  border: 2px solid var(--maroon);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--maroon);
+  z-index: 10;
+  transition: all 0.25s;
+  line-height: 1;
+}
+
+.expandBtn:hover {
+  background: var(--maroon);
+  color: var(--gold);
+  transform: translateX(-50%) scale(1.2);
+}

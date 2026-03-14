@@ -1,0 +1,37 @@
+:root {
+  --gold: #d4af37;
+  --gold-light: #f4e4bc;
+  --gold-dark: #8b7355;
+  --maroon: #800020;
+  --maroon-light: #a0324f;
+  --cream: #fff8e7;
+  --cream-dark: #f5e6c8;
+  --text-dark: #2c1810;
+  --shadow: rgba(139, 115, 85, 0.3);
+  --male-bg: linear-gradient(135deg, #e8f4fd 0%, #d1e8fa 100%);
+  --female-bg: linear-gradient(135deg, #fde8f0 0%, #f8d0e0 100%);
+  --male-border: #4a90c2;
+  --female-border: #c24a7a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Noto Sans Gujarati", "Poppins", sans-serif;
+  background: var(--cream);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+body.english { font-family: "Poppins", sans-serif; }
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 18px var(--gold); }
+  50% { box-shadow: 0 0 35px var(--gold), 0 0 55px rgba(212, 175, 55, 0.5); }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(45px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

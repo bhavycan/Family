@@ -1,0 +1,98 @@
+.tree-container {
+  position: fixed;
+  top: 103px; left: 0; right: 0; bottom: 0;
+  overflow: hidden;
+  cursor: grab;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(128, 0, 32, 0.03) 0%, transparent 50%),
+    var(--cream);
+}
+
+.tree-container:active { cursor: grabbing; }
+
+.tree-wrapper {
+  position: absolute;
+  transform-origin: top left;
+}
+
+/* Generation label badge */
+.gen-badge {
+  position: absolute;
+  left: 0;
+  background: var(--maroon);
+  color: var(--gold);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 0 7px 7px 0;
+  opacity: 0.65;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* Legend */
+.legend {
+  position: fixed;
+  bottom: 14px; left: 14px;
+  background: white;
+  padding: 11px 15px;
+  border-radius: 11px;
+  box-shadow: 0 4px 18px var(--shadow);
+  border: 2px solid var(--gold-light);
+  z-index: 500;
+}
+
+.legend h4 {
+  font-size: 0.82rem;
+  color: var(--maroon);
+  margin-bottom: 7px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  margin-bottom: 3px;
+}
+
+.lc {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.lc.male   { background: var(--male-bg);   border: 2px solid var(--male-border); }
+.lc.female { background: var(--female-bg); border: 2px solid var(--female-border); }
+
+/* Instructions */
+.instr {
+  position: fixed;
+  bottom: 14px; right: 14px;
+  background: white;
+  padding: 11px 15px;
+  border-radius: 11px;
+  box-shadow: 0 4px 18px var(--shadow);
+  border: 2px solid var(--gold-light);
+  z-index: 500;
+  font-size: 0.76rem;
+}
+
+.instr h4 {
+  color: var(--maroon);
+  margin-bottom: 5px;
+  font-size: 0.8rem;
+}
+
+.instr p {
+  color: #666;
+  margin-bottom: 2px;
+}
+
+@media (max-width: 900px) {
+  .tree-container { top: 150px; }
+  .legend, .instr { display: none; }
+}
