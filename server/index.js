@@ -10,7 +10,13 @@ const app  = express()
 const PORT = process.env.PORT || 3001
 const MONGO_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/familytree'
 
-app.use(cors())
+const corsOptions = {
+  origin: '*',
+  methods: ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type'],
+}
+app.options('*', cors(corsOptions))   // handle preflight for all routes
+app.use(cors(corsOptions))
 app.use(express.json())
 
 app.use('/api/family', familyRouter)

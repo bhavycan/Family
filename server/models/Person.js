@@ -14,6 +14,6 @@ const personSchema = new mongoose.Schema({
   spouse:   bilingualField,
   note:     bilingualField,
   isRoot:   { type: Boolean, default: false },
-}, { versionKey: false })
+}, { versionKey: false, id: false })
 
 export default mongoose.model('Person', personSchema)
