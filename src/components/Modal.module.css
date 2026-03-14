@@ -26,10 +26,34 @@
 .header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 13px;
   padding-bottom: 11px;
   border-bottom: 2px solid var(--gold-light);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editBtn {
+  padding: 5px 11px;
+  border: 1.5px solid var(--gold);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--gold-dark);
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.editBtn:hover {
+  background: var(--gold);
+  color: var(--maroon);
 }
 
 .title {
@@ -102,4 +126,129 @@
   border-radius: 10px;
   font-size: 0.82rem;
   border: 1px solid var(--gold-light);
+}
+
+/* ── Edit mode ── */
+.editBody {
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fieldGroup {
+  background: rgba(212, 175, 55, 0.07);
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold-light);
+}
+
+.fieldLabel {
+  font-weight: 600;
+  color: var(--maroon);
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fieldRow:last-child {
+  margin-bottom: 0;
+}
+
+.fieldRow label {
+  min-width: 22px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gold-dark);
+}
+
+.input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1.5px solid var(--gold-light);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--text-dark);
+  background: white;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input:focus {
+  border-color: var(--gold);
+}
+
+.genderRow {
+  display: flex;
+  gap: 12px;
+}
+
+.genderOpt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--gold-light);
+  cursor: pointer;
+  font-size: 0.85rem;
+  background: white;
+  transition: all 0.2s;
+}
+
+.genderOpt input[type="radio"] {
+  display: none;
+}
+
+.genderActive {
+  background: var(--gold-light);
+  border-color: var(--gold);
+  font-weight: 600;
+  color: var(--maroon);
+}
+
+.editActions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.saveBtn {
+  padding: 8px 20px;
+  background: var(--maroon);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.saveBtn:hover { opacity: 0.85; }
+
+.cancelBtn {
+  padding: 8px 16px;
+  background: transparent;
+  color: #888;
+  border: 1.5px solid #ccc;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cancelBtn:hover {
+  border-color: var(--maroon);
+  color: var(--maroon);
 }

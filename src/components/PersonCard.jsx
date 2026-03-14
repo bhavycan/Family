@@ -2,11 +2,10 @@ import styles from './PersonCard.module.css'
 import { gt } from '../data/translations'
 import { NW } from '../utils/layout'
 
-export default function PersonCard({ person, pos, lang, query, expanded, onToggle, onSelect }) {
+export default function PersonCard({ person, pos, lang, query, expanded, onToggle, onSelect, onEdit }) {
   const name   = gt(person.name, lang)
   const spouse = gt(person.spouse, lang)
   const note   = gt(person.note, lang)
-  const t      = import.meta.env  // unused, just ensuring module
   const hasKids = person.children && person.children.length > 0
   const isExp   = expanded.has(person.id)
   const hl      = query.length >= 2 && name.toLowerCase().includes(query.toLowerCase())
@@ -20,6 +19,9 @@ export default function PersonCard({ person, pos, lang, query, expanded, onToggl
         hl ? styles.highlight : '',
       ].join(' ')}
       style={{ left: pos.x, top: pos.y, width: NW }}
+      data-card="1"
+      data-id={person.id}
+      data-depth={pos.depth}
       onClick={() => onSelect(person.id)}
     >
       <span className={styles.icon}>{person.gender === 'male' ? '👨' : '👩'}</span>
@@ -49,11 +51,14 @@ export default function PersonCard({ person, pos, lang, query, expanded, onToggl
       {hasKids && (
         <button
           className={styles.expandBtn}
+          data-expbtn="1"
           onClick={e => { e.stopPropagation(); onToggle(person.id) }}
         >
           {isExp ? '−' : '+'}
         </button>
       )}
+
+     
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import styles from './Header.module.css'
 import { TR } from '../data/translations'
 
-export default function Header({ lang, onLang, query, onQuery, onExpandAll, onCollapseAll, onZoomIn, onZoomOut, onReset }) {
+export default function Header({ lang, onLang, query, onQuery, onExpandAll, onCollapseAll, onZoomIn, onZoomOut, onReset, downloadSlot }) {
   const t = TR[lang]
 
   return (
@@ -35,6 +35,7 @@ export default function Header({ lang, onLang, query, onQuery, onExpandAll, onCo
 
         <button className={styles.btn} onClick={onExpandAll}>{t.expandAll}</button>
         <button className={styles.btn} onClick={onCollapseAll}>{t.collapseAll}</button>
+        {downloadSlot}
       </div>
     </header>
   )

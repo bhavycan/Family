@@ -1,37 +1,64 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import './App.css'
 
-import Header     from './components/Header'
-import StatsBar   from './components/StatsBar'
-import PersonCard from './components/PersonCard'
-import Modal      from './components/Modal'
+import Header         from './components/Header'
+import StatsBar       from './components/StatsBar'
+import PersonCard     from './components/PersonCard'
+import Modal          from './components/Modal'
+import DownloadButton from './components/DownloadButton'
 
-import { FAMILY, findNode, countAll } from './data/familyData'
+import { FAMILY, findNode, countAll, getSubtreeIds, getBranchHeads, findAncestorIds } from './data/familyData'
 import { NW, NH, VG, buildPositions, buildLines } from './utils/layout'
 
-export default function App() {
-  const [lang,     setLang]     = useState('gu')
-  const [expanded, setExpanded] = useState(new Set(['sankalchand']))
-  const [selId,    setSelId]    = useState(null)
-  const [query,    setQuery]    = useState('')
-  const [tfm,      setTfm]      = useState({ x: 0, y: 30, scale: 0.65 })
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)) }
 
-  const drag      = useRef(null)
-  const touch     = useRef(null)
-  const container = useRef(null)
+function applyUpdate(node, id, patch) {
+  if (node.id === id) return { ...node, ...patch }
+  if (!node.children) return node
+  return { ...node, children: node.children.map(c => applyUpdate(c, id, patch)) }
+}
+
+export default function App() {
+  const [lang,       setLang]       = useState('gu')
+  const [expanded,   setExpanded]   = useState(new Set(['sankalchand']))
+  const [selId,      setSelId]      = useState(null)
+  const [editMode,   setEditMode]   = useState(false)
+  const [query,      setQuery]      = useState('')
+  const [tfm,        setTfm]        = useState({ x: 0, y: 30, scale: 0.65 })
+  const [dlLoading,  setDlLoading]  = useState(false)
+  const [familyData, setFamilyData] = useState(() => deepClone(FAMILY))
+
+  const updatePerson = useCallback((id, patch) => {
+    setFamilyData(prev => applyUpdate(prev, id, patch))
+  }, [])
+
+  const openForEdit = useCallback(id => {
+    setSelId(id)
+    setEditMode(true)
+  }, [])
+
+  const closeModal = useCallback(() => {
+    setSelId(null)
+    setEditMode(false)
+  }, [])
+
+  const drag       = useRef(null)
+  const touch      = useRef(null)
+  const container  = useRef(null)
+  const wrapperRef = useRef(null)
 
   // ── Layout ──────────────────────────────────────────────────────────────
   const pos = useMemo(() => {
     const p = {}
-    buildPositions(FAMILY, 0, 50, expanded, p)
+    buildPositions(familyData, 0, 50, expanded, p)
     return p
-  }, [expanded])
+  }, [expanded, familyData])
 
   const lines = useMemo(() => {
     const ls = []
-    buildLines(FAMILY, pos, expanded, ls)
+    buildLines(familyData, pos, expanded, ls)
     return ls
-  }, [pos, expanded])
+  }, [pos, expanded, familyData])
 
   const canvasW = useMemo(() =>
     Math.max(...Object.values(pos).map(p => p.x + NW + 60), 400), [pos])
@@ -41,7 +68,10 @@ export default function App() {
   const genDepths = useMemo(() =>
     [...new Set(Object.values(pos).map(p => p.depth))].sort((a, b) => a - b), [pos])
 
-  const stats = useMemo(() => countAll(FAMILY), [])
+  const stats = useMemo(() => countAll(familyData), [familyData])
+
+  // Branch heads for download dropdown (people with children, depth ≤ 3)
+  const branchHeads = useMemo(() => getBranchHeads(3), [])
 
   // ── Center on first load ────────────────────────────────────────────────
   useEffect(() => {
@@ -58,14 +88,12 @@ export default function App() {
 
   const onMouseMove = useCallback(e => {
     if (!drag.current) return
-    // Capture before async setTfm to avoid null read if mouseup fires first
     const { sx, sy } = drag.current
     setTfm(t => ({ ...t, x: e.clientX - sx, y: e.clientY - sy }))
   }, [])
 
   const onMouseUp = useCallback(() => { drag.current = null }, [])
 
-  // Attach wheel listener directly with passive:false so preventDefault works
   useEffect(() => {
     const el = container.current
     if (!el) return
@@ -103,9 +131,9 @@ export default function App() {
   const expandAll = useCallback(() => {
     const ids = new Set()
     function col(n) { if (n.children?.length) { ids.add(n.id); n.children.forEach(col) } }
-    col(FAMILY)
+    col(familyData)
     setExpanded(ids)
-  }, [])
+  }, [familyData])
 
   const collapseAll = useCallback(() => setExpanded(new Set()), [])
 
@@ -126,17 +154,141 @@ export default function App() {
   // ── Keyboard shortcuts ───────────────────────────────────────────────────
   useEffect(() => {
     const h = e => {
-      if (e.key === 'Escape') setSelId(null)
+      if (e.key === 'Escape') closeModal()
       if ((e.key === '+' || e.key === '=') && !e.target.matches('input')) zoomIn()
       if (e.key === '-' && !e.target.matches('input')) zoomOut()
     }
     document.addEventListener('keydown', h)
     return () => document.removeEventListener('keydown', h)
-  }, [])
+  }, [closeModal])
 
-  const selPerson = selId ? findNode(FAMILY, selId) : null
-  const t = { gu: 'gu', en: 'en' }[lang]  // just for genLabel
-  const genLabel = lang === 'gu' ? 'પેઢી' : 'Gen'
+  // ── Search: auto-expand ancestors and pan to first match ─────────────────
+  useEffect(() => {
+    if (query.length < 2) return
+
+    const q = query.toLowerCase()
+    const matchIds = []
+    function collect(node) {
+      const name   = node.name?.en?.toLowerCase() || ''
+      const nameGu = node.name?.gu || ''
+      if (name.includes(q) || nameGu.includes(query)) matchIds.push(node.id)
+      if (node.children) node.children.forEach(collect)
+    }
+    collect(familyData)
+    if (matchIds.length === 0) return
+
+    const newExpanded = new Set(expanded)
+    for (const id of matchIds) {
+      const ancestors = findAncestorIds(familyData, id)
+      if (ancestors) ancestors.forEach(a => newExpanded.add(a))
+    }
+    setExpanded(newExpanded)
+
+    const firstId = matchIds[0]
+    setTimeout(() => {
+      const freshPos = {}
+      buildPositions(familyData, 0, 50, newExpanded, freshPos)
+      const p = freshPos[firstId]
+      if (!p || !container.current) return
+      const cw = container.current.clientWidth
+      const ch = container.current.clientHeight
+      setTfm(t => ({
+        ...t,
+        x: cw / 2 - (p.x + NW / 2) * t.scale,
+        y: ch / 2 - (p.y + NH / 2) * t.scale,
+      }))
+    }, 50)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query])
+
+  // ── Download subtree as PDF ──────────────────────────────────────────────
+  const downloadSubtree = useCallback(async (personId) => {
+    setDlLoading(true)
+    try {
+      const rootPerson = personId ? findNode(familyData, personId) : familyData
+      if (!rootPerson) return
+
+      const subtreeIds = getSubtreeIds(rootPerson)
+
+      const savedExpanded = new Set(expanded)
+      const fullExpanded  = new Set([...expanded, ...subtreeIds])
+      setExpanded(fullExpanded)
+
+      await new Promise(r => setTimeout(r, 350))
+
+      const freshPos = {}
+      buildPositions(familyData, 0, 50, fullExpanded, freshPos)
+
+      const padding = 40
+      const subtreePosList = Object.entries(freshPos)
+        .filter(([id]) => subtreeIds.has(id))
+        .map(([, p]) => p)
+
+      const minX = Math.min(...subtreePosList.map(p => p.x)) - padding
+      const minY = Math.min(...subtreePosList.map(p => p.y)) - padding
+      const maxX = Math.max(...subtreePosList.map(p => p.x + NW)) + padding
+      const maxY = Math.max(...subtreePosList.map(p => p.y + NH)) + padding
+      const cropW = maxX - minX
+      const cropH = maxY - minY
+
+      const host = document.createElement('div')
+      host.style.cssText = `
+        position: fixed; left: -10000px; top: 0;
+        width: ${cropW}px; height: ${cropH}px;
+        background: #fff8e7; overflow: hidden;
+      `
+      const clone = wrapperRef.current.cloneNode(true)
+      clone.style.transform       = `translate(${-minX}px, ${-minY}px) scale(1)`
+      clone.style.transformOrigin = 'top left'
+      clone.style.position        = 'absolute'
+
+      clone.querySelectorAll('[data-card]').forEach(el => {
+        if (!subtreeIds.has(el.dataset.id)) el.style.visibility = 'hidden'
+      })
+      clone.querySelectorAll('[data-expbtn], [data-genbadge], [data-editbtn]').forEach(el => {
+        el.style.display = 'none'
+      })
+
+      host.appendChild(clone)
+      document.body.appendChild(host)
+
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+
+      const { default: html2canvas } = await import('html2canvas')
+      const canvas = await html2canvas(host, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#fff8e7',
+        logging: false,
+      })
+      document.body.removeChild(host)
+
+      setExpanded(savedExpanded)
+
+      const { jsPDF } = await import('jspdf')
+      const pdfW = canvas.width  / 2
+      const pdfH = canvas.height / 2
+      const pdf = new jsPDF({
+        orientation: pdfW > pdfH ? 'landscape' : 'portrait',
+        unit: 'px',
+        format: [pdfW, pdfH],
+        hotfixes: ['px_scaling'],
+      })
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pdfW, pdfH)
+
+      const nameSlug = (rootPerson.name?.en || rootPerson.name?.gu || 'family')
+        .toLowerCase().replace(/\s+/g, '-')
+      pdf.save(`${nameSlug}-family-tree.pdf`)
+
+    } catch (err) {
+      console.error('PDF export failed:', err)
+    } finally {
+      setDlLoading(false)
+    }
+  }, [expanded, familyData])
+
+  const selPerson = selId ? findNode(familyData, selId) : null
+  const genLabel  = lang === 'gu' ? 'પેઢી' : 'Gen'
 
   return (
     <>
@@ -150,6 +302,14 @@ export default function App() {
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
         onReset={reset}
+        downloadSlot={
+          <DownloadButton
+            branchHeads={branchHeads}
+            onDownload={downloadSubtree}
+            loading={dlLoading}
+            lang={lang}
+          />
+        }
       />
 
       <StatsBar lang={lang} stats={stats} />
@@ -167,6 +327,7 @@ export default function App() {
         onTouchEnd={() => { touch.current = null }}
       >
         <div
+          ref={wrapperRef}
           className="tree-wrapper"
           style={{
             transform: `translate(${tfm.x}px, ${tfm.y}px) scale(${tfm.scale})`,
@@ -179,6 +340,7 @@ export default function App() {
             <div
               key={d}
               className="gen-badge"
+              data-genbadge="1"
               style={{ top: d * (NH + VG) + NH / 2 - 9 }}
             >
               {genLabel} {d + 1}
@@ -202,7 +364,7 @@ export default function App() {
 
           {/* Person cards */}
           {Object.entries(pos).map(([id, p]) => {
-            const person = findNode(FAMILY, id)
+            const person = findNode(familyData, id)
             if (!person) return null
             return (
               <PersonCard
@@ -214,6 +376,7 @@ export default function App() {
                 expanded={expanded}
                 onToggle={toggleExpand}
                 onSelect={setSelId}
+                onEdit={openForEdit}
               />
             )
           })}
@@ -231,13 +394,19 @@ export default function App() {
       <div className="instr">
         <h4>{lang === 'gu' ? 'સૂચનાઓ' : 'Instructions'}</h4>
         {(lang === 'gu'
-          ? ['🖱️ ખેંચો: ઝાડ ખસેડો', '🔍 +/−: ઝૂમ', '👆 ક્લિક: વિગત', '⊕ : સંતાનો']
-          : ['🖱️ Drag: Move tree', '🔍 +/−: Zoom', '👆 Click: Details', '⊕ : Children']
+          ? ['🖱️ ખેંચો: ઝાડ ખસેડો', '🔍 +/−: ઝૂમ', '👆 ક્લિક: વિગત', '⊕ : સંતાનો', '✏️ : સંપાદન']
+          : ['🖱️ Drag: Move tree', '🔍 +/−: Zoom', '👆 Click: Details', '⊕ : Children', '✏️ : Edit']
         ).map((s, i) => <p key={i}>{s}</p>)}
       </div>
 
       {selPerson && (
-        <Modal person={selPerson} lang={lang} onClose={() => setSelId(null)} />
+        <Modal
+          person={selPerson}
+          lang={lang}
+          initialEdit={editMode}
+          onUpdate={updatePerson}
+          onClose={closeModal}
+        />
       )}
     </>
   )

@@ -1,0 +1,100 @@
+.wrap {
+  position: relative;
+}
+
+.btn {
+  padding: 7px 13px;
+  border: 2px solid var(--gold);
+  border-radius: 25px;
+  background: transparent;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--maroon);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Invisible full-screen backdrop to catch outside clicks */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 185px;
+  background: white;
+  border: 2px solid var(--gold-light);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px var(--shadow);
+  z-index: 1101;
+  overflow: hidden;
+  animation: dropIn 0.18s ease-out;
+}
+
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 14px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 0.83rem;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.item:hover {
+  background: var(--cream-dark);
+  color: var(--maroon);
+}
+
+.fullTree {
+  font-weight: 600;
+  color: var(--maroon);
+}
+
+.count {
+  font-size: 0.72rem;
+  color: #999;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+.sep {
+  height: 1px;
+  background: var(--gold-light);
+  margin: 3px 0;
+}
+
+/* Scrollable if many entries */
+.dropdown {
+  max-height: 60vh;
+  overflow-y: auto;
+}

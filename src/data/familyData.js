@@ -210,3 +210,46 @@ export function countAll(node) {
   if (node.children) for (const c of node.children) { const r = countAll(c); t += r.t; m += r.m; f += r.f }
   return { t, m, f }
 }
+
+/**
+ * Returns a Set of ancestor IDs (not including targetId itself) from root
+ * to the node with the given id. Returns null if not found.
+ */
+export function findAncestorIds(root, targetId) {
+  function walk(node, ancestors) {
+    if (node.id === targetId) return new Set(ancestors)
+    if (node.children) {
+      for (const c of node.children) {
+        const result = walk(c, [...ancestors, node.id])
+        if (result) return result
+      }
+    }
+    return null
+  }
+  return walk(root, [])
+}
+
+/** Collect all subtree IDs rooted at `node` */
+export function getSubtreeIds(node) {
+  const ids = new Set()
+  function walk(n) { ids.add(n.id); if (n.children) n.children.forEach(walk) }
+  walk(node)
+  return ids
+}
+
+/**
+ * Collect "branch heads" for the download dropdown.
+ * Returns nodes that have children, up to `maxDepth` levels deep,
+ * with a `depth` field for indentation in the UI.
+ */
+export function getBranchHeads(maxDepth = 3) {
+  const result = []
+  function walk(node, depth) {
+    if (!node.children || node.children.length === 0) return
+    result.push({ node, depth })
+    if (depth < maxDepth)
+      node.children.forEach(c => walk(c, depth + 1))
+  }
+  walk(FAMILY, 0)
+  return result
+}
